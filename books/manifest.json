@@ -71,9 +71,9 @@
   {
    "sidecar": "books/חוכמה מלאה שמחה.txt",
    "source_sig": null,
-   "title": "חוכמה מלאה שמחה",
+   "title": "חוכמה מלאה שמחה\n.",
    "title_en": "The Wisdom of Insecurity",
-   "description": "מאת אלן ואטס – על החוכמה שבחוסר הביטחון והשמחה שבקבלת הרגע.",
+   "description": "",
    "description_en": "By Alan Watts – on the wisdom of insecurity and the joy of accepting the moment.",
    "path": "books/חוכמה מלאה שמחה.pdf",
    "size_kb": 1396,
@@ -95,11 +95,11 @@
    "order": ""
   },
   {
-   "sidecar": null,
+   "sidecar": "books/זן ובעיית השליטה.txt",
    "source_sig": null,
    "title": "זן ובעיית השליטה",
    "title_en": "",
-   "description": "",
+   "description": "תיאור: מאת אלן ואטס – על החוכמה שבחוסר הביטחון והשמחה שבקבלת הרגע",
    "description_en": "",
    "path": "books/זן ובעיית השליטה.pdf",
    "size_kb": 3875,

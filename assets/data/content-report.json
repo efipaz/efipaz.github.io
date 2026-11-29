@@ -1,15 +1,9 @@
 {
- "updated": "2026-11-29T19:58:24+00:00",
+ "updated": "2026-11-29T20:03:49+00:00",
  "ok": true,
  "errors": [],
  "warnings": [],
- "done": [
-  {
-   "level": "ok",
-   "he": "הקובץ הריקות של נגרגונה ואהבת אלוהים השכלית של שפינוזה.docx הומר ל-PDF",
-   "path": "books/הריקות של נגרגונה ואהבת אלוהים השכלית של שפינוזה.pdf"
-  }
- ],
+ "done": [],
  "known_corrupt": [
   "travel/india/pictures/Animals/Birds/@Paleolim-Creatures-010.jpg",
   "travel/india/pictures/Animals/Birds/Benaulim-031.jpg",
