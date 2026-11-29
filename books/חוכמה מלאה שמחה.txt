@@ -1,5 +1,4 @@
 כותרת: חוכמה מלאה שמחה
-.
 title_en: The Wisdom of Insecurity
 description_en: By Alan Watts – on the wisdom of insecurity and the joy of accepting the moment.
 סדר: 5
