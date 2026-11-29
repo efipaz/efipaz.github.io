@@ -1,17 +1,33 @@
 {
  "items": [
   {
-   "sidecar": "books/הספר על הטאבו פתוח.txt",
+   "sidecar": "books/india/info.txt",
    "source_sig": null,
-   "title": "הספר אודות הטאבו",
-   "title_en": "The Book: On the Taboo",
-   "description": "תרגום הספר \"The Book: On the Taboo Against Knowing Who You Are\" מאת אלן ואטס.",
-   "description_en": "Hebrew translation of Alan Watts' \"The Book: On the Taboo Against Knowing Who You Are\".",
-   "path": "books/הספר על הטאבו פתוח.pdf",
-   "size_kb": 3378,
+   "title": "הודו בשיער שיבה",
+   "title_en": "India with Grey Hair",
+   "description": "רשמים והרהורים ממסעות להודו לאחר שנים רבות. מבט אחר דרך עיניים שנצברה בהן חוכמה.",
+   "description_en": "Reflections and impressions from travels to India after many years.",
+   "path": "books/india/הודו בשיער שיבה עם שער.pdf",
+   "size_kb": 19844,
    "category": "",
-   "cover": "books/covers/543829128d.jpg",
-   "order": "1"
+   "cover": "books/covers/e51ff2890b.jpg",
+   "order": "1",
+   "formats": [
+    {
+     "type": "pdf",
+     "path": "books/india/הודו בשיער שיבה עם שער.pdf",
+     "size_kb": 19844
+    },
+    {
+     "type": "epub",
+     "path": "books/india/הודו בשיער שיבה.epub",
+     "size_kb": 15002
+    }
+   ],
+   "page": "books/india/index.html",
+   "page_en": "books/india/index.en.html",
+   "about": "",
+   "about_en": ""
   },
   {
    "sidecar": "books/איך לצאת מדעתך בפחות משעה.txt",
@@ -40,33 +56,17 @@
    "order": "3"
   },
   {
-   "sidecar": "books/india/info.txt",
+   "sidecar": "books/הספר על הטאבו פתוח.txt",
    "source_sig": null,
-   "title": "הודו בשיער שיבה",
-   "title_en": "India with Grey Hair",
-   "description": "רשמים והרהורים ממסעות להודו לאחר שנים רבות. מבט אחר דרך עיניים שנצברה בהן חוכמה.",
-   "description_en": "Reflections and impressions from travels to India after many years.",
-   "path": "books/india/הודו בשיער שיבה עם שער.pdf",
-   "size_kb": 19844,
+   "title": "הספר אודות הטאבו",
+   "title_en": "The Book: On the Taboo",
+   "description": "תרגום הספר \"The Book: On the Taboo Against Knowing Who You Are\" מאת אלן ואטס.",
+   "description_en": "Hebrew translation of Alan Watts' \"The Book: On the Taboo Against Knowing Who You Are\".",
+   "path": "books/הספר על הטאבו פתוח.pdf",
+   "size_kb": 3378,
    "category": "",
-   "cover": "books/covers/e51ff2890b.jpg",
-   "order": "4",
-   "formats": [
-    {
-     "type": "pdf",
-     "path": "books/india/הודו בשיער שיבה עם שער.pdf",
-     "size_kb": 19844
-    },
-    {
-     "type": "epub",
-     "path": "books/india/הודו בשיער שיבה.epub",
-     "size_kb": 15002
-    }
-   ],
-   "page": "books/india/index.html",
-   "page_en": "books/india/index.en.html",
-   "about": "",
-   "about_en": ""
+   "cover": "books/covers/543829128d.jpg",
+   "order": "4"
   },
   {
    "sidecar": "books/חוכמה מלאה שמחה.txt",
