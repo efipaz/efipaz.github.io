@@ -196,7 +196,9 @@
    "files": {
     "pdf": [],
     "audio": [],
-    "html": [],
+    "html": [
+     "teachers/spinoza/שפינוזה_אתר.html"
+    ],
     "image": [],
     "video": []
    }
