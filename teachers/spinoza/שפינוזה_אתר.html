@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ארכיון שפינוזה | סביבת מחקר ועיון פילוסופית</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Frank Ruhl Libre & David Libre (Hadassah-inspired classical Hebrew serif) + Heebo (clean academic body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#FAF8F5',
+                        ink: '#1A1C1E',
+                        burgundy: '#7C2D12',
+                        burgundyLight: '#9A3412',
+                        slateTeal: '#0F766E',
+                        academicBlue: '#1E3A8A',
+                        warmBorder: '#E5E0D8',
+                        warmMuted: '#F3EFEA'
+                    },
+                    fontFamily: {
+                        hadassah: ['"Hadassah"', '"Hadassah Friedlaender"', '"Frank Ruhl Libre"', '"David Libre"', 'serif'],
+                        serifHeb: ['"David Libre"', '"Frank Ruhl Libre"', 'serif'],
+                        sansHeb: ['"Heebo"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Classical Typography & Academic Styling */
+        body {
+            background-color: #FAF8F5;
+            color: #1A1C1E;
+            font-family: 'Heebo', sans-serif;
+            line-height: 1.75;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-hadassah-title {
+            font-family: 'Hadassah', 'Hadassah Friedlaender', 'Frank Ruhl Libre', 'David Libre', serif;
+            letter-spacing: -0.01em;
+        }
+
+        .quote-hadassah {
+            font-family: 'Hadassah', 'Hadassah Friedlaender', 'David Libre', 'Frank Ruhl Libre', serif;
+        }
+
+        /* Interactive Glossary Term Highlight inside Articles */
+        .glossary-link {
+            color: #7C2D12;
+            font-weight: 600;
+            border-bottom: 1.5px dotted #7C2D12;
+            cursor: pointer;
+            padding: 0 2px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+            background-color: rgba(124, 45, 18, 0.04);
+        }
+
+        .glossary-link:hover {
+            background-color: rgba(124, 45, 18, 0.14);
+            color: #581C0C;
+        }
+
+        /* Smooth transitions and custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CFC4;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8AFA2;
+        }
+
+        .tab-active {
+            color: #7C2D12;
+            border-bottom: 2.5px solid #7C2D12;
+            font-weight: 700;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-burgundy/15 selection:text-burgundy">
+
+    <!-- Sticky Header & Navigation -->
+    <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-warmBorder shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand / Title -->
+                <div class="flex items-center justify-between">
+                    <button onclick="switchView('home')" class="flex items-center gap-3 text-right group focus:outline-none">
+                        <div class="w-10 h-10 rounded-xl bg-burgundy text-parchment flex items-center justify-center font-hadassah-title text-2xl font-bold shadow-sm group-hover:bg-burgundyLight transition">
+                            ש
+                        </div>
+                        <div>
+                            <span class="block font-hadassah-title text-2xl font-bold text-ink leading-none">
+                                ארכיון שפינוזה
+                            </span>
+                            <span class="text-xs text-stone-600 tracking-wide">
+                                <span dir="ltr" class="font-serif italic">Deus sive Natura</span> · סביבת עיון ומחקר
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- Quick Glossary Trigger on Mobile -->
+                    <button onclick="switchView('glossary')" class="md:hidden px-3 py-1.5 rounded-lg bg-warmMuted border border-warmBorder text-xs font-medium text-burgundy">
+                        מילון מושגים
+                    </button>
+                </div>
+
+                <!-- Main Navigation Tabs -->
+                <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar" aria-label="ניווט ראשי">
+                    <button id="nav-home" onclick="switchView('home')" class="nav-btn tab-active px-3.5 py-2 text-sm sm:text-base whitespace-nowrap rounded-t-lg transition hover:text-burgundy">
+                        עמוד בית ומסלולים
+                    </button>
+                    <button id="nav-archive" onclick="switchView('archive')" class="nav-btn px-3.5 py-2 text-sm sm:text-base text-stone-700 whitespace-nowrap rounded-t-lg transition hover:text-burgundy">
+                        ארכיון ומיון מתוחכם
+                    </button>
+                    <button id="nav-glossary" onclick="switchView('glossary')" class="nav-btn px-3.5 py-2 text-sm sm:text-base text-stone-700 whitespace-nowrap rounded-t-lg transition hover:text-burgundy">
+                        מילון מושגים צולב
+                    </button>
+                    <button id="nav-compare" onclick="switchView('compare')" class="nav-btn px-3.5 py-2 text-sm sm:text-base text-stone-700 whitespace-nowrap rounded-t-lg transition hover:text-burgundy">
+                        זירת השוואות
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== VIEW 1: HOME & READING PATHS ==================== -->
+        <section id="view-home" class="view-section fade-in space-y-12">
+            
+            <!-- Hero Thesis Card -->
+            <div class="bg-white border border-warmBorder rounded-2xl p-6 sm:p-10 lg:p-12 shadow-sm relative overflow-hidden">
+                <div class="max-w-4xl space-y-6 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warmMuted border border-warmBorder text-xs font-semibold text-burgundy">
+                        <span>פרויקט מחקר מסכם · אתיקה, מטאפיזיקה ופרקסיס</span>
+                    </div>
+                    
+                    <h1 class="text-3xl sm:text-5xl font-bold text-ink leading-tight">
+                        ממוניזם אימננטי אל חירות השכל: הארכיטקטורה השלמה של ברוך שפינוזה
+                    </h1>
+                    
+                    <p class="text-lg sm:text-xl text-stone-700 leading-relaxed">
+                        שיטתו של שפינוזה איננה תיאוריה מטאפיזית מופשטת בלבד, אלא מערכת הוליסטית ומדוקדקת המגשרת בין אונטולוגיה רדיקלית (<span dir="ltr" class="font-semibold text-ink">Deus sive Natura</span>) לבין תרפיה קוגניטיבית מעשית, פסיכולוגיה של העוצמה ופילוסופיה מדינית של חירות. מתוך הבנת ההכרח הסיבתי של היקום צומחת <span class="glossary-link" onclick="openGlossaryDrawer('amor-dei')">אהבת אלוהים השכלית</span> ושמחת החיים המשחררת את האדם משעבוד הרגשות הסבילים.
+                    </p>
+
+                    <blockquote class="quote-hadassah border-r-4 border-burgundy pr-5 py-2 my-6 bg-parchment/80 rounded-l-xl text-xl sm:text-2xl text-ink">
+                        "האדם החופשי אינו חושב על שום דבר פחות מאשר על המוות; וחוכמתו היא הגות לא במוות, כי אם בחיים."
+                        <footer class="text-sm font-sansHeb text-stone-600 mt-2">
+                            — ברוך שפינוזה, <span class="italic">אתיקה</span>, חלק ד', משפט ס"ז (<span dir="ltr">Ethica IV, Prop. 67</span>)
+                        </footer>
+                    </blockquote>
+
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="switchView('archive')" class="px-6 py-3 rounded-xl bg-burgundy text-white font-semibold hover:bg-burgundyLight transition shadow-sm flex items-center gap-2">
+                            <span>כניסה לארכיון ולמערכת המיון</span>
+                            <span>←</span>
+                        </button>
+                        <button onclick="switchView('glossary')" class="px-6 py-3 rounded-xl bg-white border border-warmBorder text-ink font-semibold hover:bg-warmMuted transition">
+                            עיון במילון המושגים הצולב
+                        </button>
+                        <button onclick="switchView('compare')" class="px-6 py-3 rounded-xl bg-white border border-warmBorder text-slateTeal font-semibold hover:bg-warmMuted transition">
+                            זירת השוואות (מזרח ומערב)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats & Architecture Overview -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white border border-warmBorder rounded-2xl p-5 text-center shadow-sm">
+                    <div class="font-hadassah-title text-3xl sm:text-4xl font-bold text-burgundy" id="stat-articles">10</div>
+                    <div class="text-sm font-medium text-stone-600 mt-1">יחידות מחקר מובנות</div>
+                </div>
+                <div class="bg-white border border-warmBorder rounded-2xl p-5 text-center shadow-sm">
+                    <div class="font-hadassah-title text-3xl sm:text-4xl font-bold text-slateTeal" id="stat-terms">15</div>
+                    <div class="text-sm font-medium text-stone-600 mt-1">מושגי יסוד מוצלבים</div>
+                </div>
+                <div class="bg-white border border-warmBorder rounded-2xl p-5 text-center shadow-sm">
+                    <div class="font-hadassah-title text-3xl sm:text-4xl font-bold text-academicBlue">5</div>
+                    <div class="text-sm font-medium text-stone-600 mt-1">צירי עומק פילוסופיים</div>
+                </div>
+                <div class="bg-white border border-warmBorder rounded-2xl p-5 text-center shadow-sm">
+                    <div class="font-hadassah-title text-3xl sm:text-4xl font-bold text-ink">9</div>
+                    <div class="text-sm font-medium text-stone-600 mt-1">הוגים ומסורות להשוואה</div>
+                </div>
+            </div>
+
+            <!-- Curated Reading Paths -->
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ink">מסלולי קריאה מומלצים (מפת דרכים)</h2>
+                        <p class="text-stone-600 text-sm sm:text-base">בחר נקודת כניסה מותאמת לרמת ההיכרות ולמוקד העניין הפילוסופי שלך</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Path A -->
+                    <div class="bg-white border border-warmBorder rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-burgundy/50 transition">
+                        <div class="space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                                מסלול א' · מבוא מונגש ('בגובה העיניים')
+                            </span>
+                            <h3 class="text-2xl font-bold text-ink">יסודות השיטה: מהטבע ועד שלוות הנפש</h3>
+                            <p class="text-stone-600 text-sm leading-relaxed">
+                                מסלול היכרות בהיר המציג את מושגי היסוד של שפינוזה ללא ז'רגון סכולסטי כבד: מדוע אלוהים והטבע הם אחד, כיצד ההבנה משככת רגשות כואבים, ומהי אתיקה של שמחה.
+                            </p>
+                        </div>
+                        <button onclick="applyPresetFilter({ level: 'intro' })" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-warmMuted hover:bg-burgundy hover:text-white text-ink font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <span>התחל במסלול המבוא</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+
+                    <!-- Path B -->
+                    <div class="bg-white border border-warmBorder rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-burgundy/50 transition">
+                        <div class="space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-amber-50 text-burgundy border border-amber-200 text-xs font-semibold">
+                                מסלול ב' · ניתוח פילוסופי מעמיק
+                            </span>
+                            <h3 class="text-2xl font-bold text-ink">מאונטולוגיה לחירות: מסלול ה'אתיקה'</h3>
+                            <p class="text-stone-600 text-sm leading-relaxed">
+                                צלילה אל המבנה הגיאומטרי של ה'אתיקה' (חלקים א'–ה'): ההבחנה בין עצם, תואר ואופן, זמן לעומת נצח, תורת שלושת סוגי ההכרה והמדע האינטואיטיבי.
+                            </p>
+                        </div>
+                        <button onclick="applyPresetFilter({ level: 'deep' })" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-warmMuted hover:bg-burgundy hover:text-white text-ink font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <span>צלילה לניתוח המעמיק</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+
+                    <!-- Path C -->
+                    <div class="bg-white border border-warmBorder rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-burgundy/50 transition">
+                        <div class="space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-teal-50 text-slateTeal border border-teal-200 text-xs font-semibold">
+                                מסלול ג' · מחקר השוואתי ומזרח
+                            </span>
+                            <h3 class="text-2xl font-bold text-ink">שפינוזה, תרגול מנטלי והמזרח</h3>
+                            <p class="text-stone-600 text-sm leading-relaxed">
+                                דיאלוג בין רציונליזם מערבי למסורות המזרח וההגות המודרנית: שפינוזה מול בודהיזם ויוגה (העצמה לעומת ריקון), וביקורתו של לב שסטוב.
+                            </p>
+                        </div>
+                        <button onclick="applyPresetFilter({ theme: 'east-comparative' })" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-warmMuted hover:bg-slateTeal hover:text-white text-ink font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <span>חקור את הציר ההשוואתי</span>
+                            <span>←</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: FACETED ARCHIVE & ARTICLES ==================== -->
+        <section id="view-archive" class="view-section hidden fade-in space-y-6">
+            
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl sm:text-4xl font-bold text-ink">ארכיון המאמרים והמיון הרב-ממדי</h1>
+                    <p class="text-stone-600 mt-1">סנן ומיין יחידות ידע לפי ציר תמטי, מקור בכתבי שפינוזה, רמת העמקה וחיפוש מושגי</p>
+                </div>
+                <div class="text-sm font-medium text-stone-700 bg-white px-4 py-2 rounded-xl border border-warmBorder shadow-sm">
+                    מציג <span id="results-count" class="font-bold text-burgundy">10</span> מתוך 10 יחידות מחקר
+                </div>
+            </div>
+
+            <!-- 4-Axis Faceted Filter Panel -->
+            <div class="bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+                <!-- Search & Sort Row -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-8 relative">
+                        <label for="search-input" class="block text-xs font-semibold text-stone-600 mb-1.5">חיפוש חופשי בכותרת, בתוכן ובמושגים לטיניים</label>
+                        <input type="text" id="search-input" oninput="filterArticles()" placeholder="הקלד מושג בעברית או בלטינית (למשל: Conatus, נצח, בודהיזם, תכלית, דמוקרטיה)..." class="w-full px-4 py-2.5 rounded-xl bg-parchment border border-warmBorder text-ink placeholder-stone-400 focus:outline-none focus:border-burgundy transition">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label for="sort-select" class="block text-xs font-semibold text-stone-600 mb-1.5">מיון תוצאות</label>
+                        <select id="sort-select" onchange="filterArticles()" class="w-full px-4 py-2.5 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy transition">
+                            <option value="canonical">סדר קנוני (מבנה השיטה והאתיקה)</option>
+                            <option value="level">לפי רמת העמקה (מהקל למעמיק)</option>
+                            <option value="alpha">סדר אלפביתי (א'–ת')</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3 Facet Dropdowns -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-warmBorder/70">
+                    <!-- Axis 1: Theme -->
+                    <div>
+                        <label for="filter-theme" class="block text-xs font-semibold text-burgundy mb-1.5">ציר 1: תחום תמטי</label>
+                        <select id="filter-theme" onchange="filterArticles()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy">
+                            <option value="all">כל התחומים התמטיים</option>
+                            <option value="metaphysics">מטאפיזיקה ואונטולוגיה</option>
+                            <option value="epistemology">תורת ההכרה ולוגיקה</option>
+                            <option value="ethics">רגשות וחירות (אתיקה)</option>
+                            <option value="east-comparative">תרגול מנטלי והשוואה למזרח (בודהיזם/יוגה)</option>
+                            <option value="politics">פוליטיקה, דת ומדינה</option>
+                            <option value="modernity">קבלה והשפעה היסטורית (שסטוב, איינשטיין, מודרניות)</option>
+                        </select>
+                    </div>
+
+                    <!-- Axis 2: Primary Source -->
+                    <div>
+                        <label for="filter-source" class="block text-xs font-semibold text-slateTeal mb-1.5">ציר 2: מקורות ה'אתיקה' וכתבי היסוד</label>
+                        <select id="filter-source" onchange="filterArticles()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-slateTeal">
+                            <option value="all">כל כתבי היסוד</option>
+                            <option value="ethica-1">אתיקה חלק א' (על אלוהים)</option>
+                            <option value="ethica-2">אתיקה חלק ב' (טבע הנפש וההכרה)</option>
+                            <option value="ethica-3">אתיקה חלק ג' (מקור הרגשות)</option>
+                            <option value="ethica-4">אתיקה חלק ד' (שעבוד האדם)</option>
+                            <option value="ethica-5">אתיקה חלק ה' (חירות האדם)</option>
+                            <option value="ttp">מאמר תיאולוגי-מדיני (TTP)</option>
+                            <option value="tp">מאמר מדיני (TP) ואיגרות</option>
+                        </select>
+                    </div>
+
+                    <!-- Axis 3: Depth Level -->
+                    <div>
+                        <label for="filter-level" class="block text-xs font-semibold text-academicBlue mb-1.5">ציר 3: רמת העמקה מתודולוגית</label>
+                        <select id="filter-level" onchange="filterArticles()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-academicBlue">
+                            <option value="all">כל רמות ההעמקה</option>
+                            <option value="intro">מבוא מונגש ('בגובה העיניים')</option>
+                            <option value="deep">ניתוח פילוסופי מעמיק (רמת מחקר)</option>
+                            <option value="comparative">מחקר השוואתי וביקורתי</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Active Filter Chips & Reset -->
+                <div id="active-filters-bar" class="hidden flex-wrap items-center justify-between gap-2 pt-3 border-t border-warmBorder/70">
+                    <div id="filter-chips" class="flex flex-wrap items-center gap-2"></div>
+                    <button onclick="resetFilters()" class="text-xs font-semibold text-burgundy hover:underline px-2 py-1">
+                        איפוס כל המסננים ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Articles Grid -->
+            <div id="articles-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="articles-empty" class="hidden bg-white border border-warmBorder rounded-2xl p-12 text-center space-y-3">
+                <div class="font-hadassah-title text-2xl font-bold text-ink">לא נמצאו מאמרים התואמים את חיתוך הסינון</div>
+                <p class="text-stone-600 text-sm">נסה להרחיב את בחירת הצירים או לאפס את המסננים כדי לצפות בכל יחידות הידע.</p>
+                <button onclick="resetFilters()" class="px-5 py-2 rounded-xl bg-burgundy text-white text-sm font-semibold hover:bg-burgundyLight transition">
+                    איפוס מסננים
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: CROSS-LINKED GLOSSARY ==================== -->
+        <section id="view-glossary" class="view-section hidden fade-in space-y-6">
+            <div class="bg-white border border-warmBorder rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="max-w-3xl space-y-2">
+                    <h1 class="text-3xl sm:text-4xl font-bold text-ink">מילון מושגים צולב (<span dir="ltr">Lexicon Spinozanum</span>)</h1>
+                    <p class="text-stone-600">
+                        אינדקס אלפביתי דו-לשוני של מושגי היסוד בשיטת שפינוזה. לחיצה על כל מושג פותחת כרטיסיית הגדרה מלאה ומציגה את כל המאמרים בארכיון שבהם המושג מנותח.
+                    </p>
+                </div>
+
+                <!-- Glossary Search & Quick Jump -->
+                <div class="mt-6 flex flex-col sm:flex-row gap-4">
+                    <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="חפש מושג בעברית או בלטינית (למשל: Natura Naturans, קונאטוס, אידיאה)..." class="flex-grow px-4 py-2.5 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy">
+                </div>
+            </div>
+
+            <!-- Glossary Cards Grid -->
+            <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: COMPARATIVE MATRIX ==================== -->
+        <section id="view-compare" class="view-section hidden fade-in space-y-6">
+            <div class="bg-white border border-warmBorder rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="space-y-2">
+                    <h1 class="text-3xl sm:text-4xl font-bold text-ink">זירת השוואות פילוסופית</h1>
+                    <p class="text-stone-600 max-w-3xl">
+                        השוואה סינופטית דינמית בין ברוך שפינוזה לבין הוגים וזרמים פילוסופיים מרכזיים במזרח ובמערב. בחר תבנית השוואה מוכנה או סמן ידנית עד 4 הוגים להצגה זה לצד זה.
+                    </p>
+                </div>
+
+                <!-- Preset Comparison Buttons -->
+                <div class="space-y-2">
+                    <span class="block text-xs font-semibold text-stone-500">זירות השוואה מומלצות:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setCompareSelection(['spinoza', 'theravada', 'zen', 'yoga'])" class="px-4 py-2 rounded-xl bg-teal-50 text-slateTeal border border-teal-200 text-xs sm:text-sm font-semibold hover:bg-slateTeal hover:text-white transition">
+                            שפינוזה מול בודהיזם, זן ויוגה
+                        </button>
+                        <button onclick="setCompareSelection(['spinoza', 'descartes', 'nietzsche', 'einstein'])" class="px-4 py-2 rounded-xl bg-amber-50 text-burgundy border border-amber-200 text-xs sm:text-sm font-semibold hover:bg-burgundy hover:text-white transition">
+                            שפינוזה מול דקארט, ניטשה ואיינשטיין
+                        </button>
+                        <button onclick="setCompareSelection(['spinoza', 'shestov', 'machiavelli'])" class="px-4 py-2 rounded-xl bg-blue-50 text-academicBlue border border-blue-200 text-xs sm:text-sm font-semibold hover:bg-academicBlue hover:text-white transition">
+                            שפינוזה מול שסטוב (אמונה) ומקיאוולי (פוליטיקה)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thinker Selector Pills -->
+                <div class="pt-4 border-t border-warmBorder">
+                    <span class="block text-xs font-semibold text-stone-500 mb-2.5">בחר הוגים / מסורות להצגה בטבלה (לחץ להוספה או הסרה):</span>
+                    <div id="thinker-pills" class="flex flex-wrap gap-2">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Comparison Table Container -->
+            <div class="bg-white border border-warmBorder rounded-2xl shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse min-w-[750px]" id="comparison-table">
+                        <!-- Populated via JS -->
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== ARTICLE READER MODAL ==================== -->
+    <div id="article-modal" class="fixed inset-0 z-40 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto" onclick="closeArticleModal(event)">
+        <div class="bg-white border border-warmBorder rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-10 relative my-auto" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeArticleModal()" class="sticky top-0 float-left w-10 h-10 rounded-full bg-warmMuted hover:bg-burgundy hover:text-white text-ink flex items-center justify-center font-bold transition shadow-sm z-20" aria-label="סגור מאמר">
+                ✕
+            </button>
+
+            <div id="article-modal-content" class="space-y-8">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GLOSSARY SIDE DRAWER ==================== -->
+    <div id="glossary-drawer" class="fixed inset-0 z-50 hidden bg-ink/50 backdrop-blur-xs flex justify-end" onclick="closeGlossaryDrawer(event)">
+        <div class="bg-parchment border-r border-warmBorder w-full max-w-lg h-full overflow-y-auto p-6 sm:p-8 shadow-2xl flex flex-col justify-between" onclick="event.stopPropagation()">
+            <div id="glossary-drawer-content" class="space-y-6">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="pt-6 mt-8 border-t border-warmBorder">
+                <button onclick="closeGlossaryDrawer()" class="w-full py-2.5 rounded-xl bg-ink text-white font-semibold text-sm hover:bg-stone-800 transition">
+                    סגור כרטיסיית מושג
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-warmBorder mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-600">
+            <div>
+                <span class="font-hadassah-title font-bold text-ink text-base">ארכיון שפינוזה</span> · מערכת עיון ומיון פילוסופית מובנית
+            </div>
+            <div class="quote-hadassah text-burgundy font-medium">
+                <span dir="ltr">Omnia praeclara tam difficilia quam rara sunt</span> · כל הדברים הנעלים קשים כשם שהם נדירים
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
+    <script>
+        // 1. GLOSSARY DATABASE (15 Core Concepts from Notebook)
+        const glossaryTerms = [
+            {
+                id: 'substantia',
+                hebrew: 'עצם',
+                latin: 'Substantia',
+                ethicsRef: 'אתיקה א\', הגדרה ג\', משפטים א\'–י"ד',
+                definition: 'מה שקיים בפני עצמו ומושג מתוך עצמו, ואינו זקוק למושג של דבר אחר כדי להיווצר. שפינוזה מוכיח כי קיים עצם אחד ויחיד בלבד, אינסופי ובלתי-מחולק, המזוהה עם "אלוהים או הטבע" (Deus sive Natura).',
+                significance: 'מבטל את הדואליזם הקרטזיאני בין רוח לחומר ואת הפער התיאולוגי בין בורא טרנסצנדנטי לעולם נברא.'
+            },
+            {
+                id: 'attributum',
+                hebrew: 'תואר',
+                latin: 'Attributum',
+                ethicsRef: 'אתיקה א\', הגדרה ד\', משפט י\'',
+                definition: 'מה שהשכל תופס בעצם כמרכיב את מהותו היסודית. לעצם האינסופי יש אינסוף תארים, אך השכל האנושי מכיר שניים בלבד: מחשבה (Cogitatio) והתפשטות/חומר (Extensio).',
+                significance: 'כל תואר מבטא את מלוא מהות העצם בדרכו שלו, ולכן סדר האידיאות זהה לחלוטין לסדר הדברים החומריים (פסיכו-פיזיקליזם מקביל).'
+            },
+            {
+                id: 'modus',
+                hebrew: 'אופן (מודוס)',
+                latin: 'Modus',
+                ethicsRef: 'אתיקה א\', הגדרה ה\', משפט כ"ה',
+                definition: 'הפעלויותיו, מצביו והתגלמויותיו הפרטיות של העצם; כל הדברים הפרטיים, הסופיים והמשתנים במציאות (כגון גופים פיזיים, בני אדם ומחשבות פרטיות), המצויים בתוך העצם ומוסברים דרכו.',
+                significance: 'הפרטים בעולם אינם עצמים עצמאיים אלא ביטויים דינמיים בתוך מארג הטבע האחד.'
+            },
+            {
+                id: 'causa-sui',
+                hebrew: 'סיבת-עצמו',
+                latin: 'Causa Sui',
+                ethicsRef: 'אתיקה א\', הגדרה א\', משפט ז\'',
+                definition: 'דבר שמהותו כוללת בתוכה בהכרח את קיומו, ושאין להשיג את טבעו אלא כנמצא בהכרח.',
+                significance: 'מבסס את הכרחיות המציאות: אין צורך בסיבה חיצונית שהניעה את היקום, שכן הוויה וקיום הם טבעו הפנימי של העצם.'
+            },
+            {
+                id: 'natura-naturans',
+                hebrew: 'טבע טובע וטבע טבוע',
+                latin: 'Natura Naturans & Natura Naturata',
+                ethicsRef: 'אתיקה א\', משפט כ"ט, עיון',
+                definition: 'הבחנה פנימית בתוך האל-הטבע האחד: Natura Naturans (הטבע היוצר/הטובע) הוא העצם ותאריו כפי שהם פועלים בחירות ובכוח יצירה אינסופי; Natura Naturata (הטבע הנוצר/הטבוע) הוא מכלול כל האופנים הנובעים בהכרח מחוקי טבעו של העצם.',
+                significance: 'מאפשר להבחין בין חוקיות היסוד הפעילה של היקום לבין מערכת התופעות הנגזרות ממנה, מבלי לפצל את המציאות לשתי ישויות.'
+            },
+            {
+                id: 'conatus',
+                hebrew: 'קונאטוס (שאיפת ההתמדה)',
+                latin: 'Conatus',
+                ethicsRef: 'אתיקה ג\', משפטים ו\'–ט\'',
+                definition: 'המאמץ והשאיפה האימננטית של כל פרט בטבע, ככל יכולתו, להתמיד בישותו ולהגביר את כוח פעולתו. שאיפה זו אינה תוספת מקרית אלא מהותו הממשית והפעילה של הדבר.',
+                significance: 'המנוע הדינמי של הפסיכולוגיה והאתיקה השפינוזיסטית: כשהקונאטוס מיוחס לנפש בלבד הוא "רצון", וכשהוא מיוחס לנפש ולגוף יחד הוא "תשוקה".'
+            },
+            {
+                id: 'idea-adaequata',
+                hebrew: 'אידיאה אדקוואטית (הולמת)',
+                latin: 'Idea Adaequata',
+                ethicsRef: 'אתיקה ב\', הגדרה ד\', משפט ל"ח',
+                definition: 'אידיאה ברורה, מובחנת ומלאה המכילה בתוכה את ההסבר הסיבתי הפנימי שלה, ומשקפת הבנה שלמה של חוקי הטבע ללא עיוותי דמיון.',
+                significance: 'ככל שלנפש יש יותר אידיאות הולמות, כך היא פעילה וחופשייה יותר ופחות נשלטת על ידי גורמים חיצוניים.'
+            },
+            {
+                id: 'notiones-communes',
+                hebrew: 'מושגים משותפים',
+                latin: 'Notiones Communes',
+                ethicsRef: 'אתיקה ב\', משפטים ל"ז–מ\'',
+                definition: 'מושגי התבונה (הסוג השני של ההכרה) המייצגים תכונות המשותפות לכל הגופים, לחלק ולשלם באופן שווה (כגון חוקי הגיאומטריה, התנועה והפיזיקה).',
+                significance: 'מושגים אלה אינם ניתנים לעיוות על ידי נקודת מבט חושית פרטית, ולכן הם הבסיס למדע אובייקטיבי ולחיים משותפים בין בני אדם.'
+            },
+            {
+                id: 'scientia-intuitiva',
+                hebrew: 'מדע אינטואיטיבי',
+                latin: 'Scientia Intuitiva',
+                ethicsRef: 'אתיקה ב\', משפט מ\' עיון ב\'; אתיקה ה\', משפט כ"ה',
+                definition: 'הדרגה השלישית והעליונה של ההכרה; ראייה ישירה, מיידית וכוללת המתקדמת מתוך האידיאה ההולמת של מהות תארי האל אל ידיעה שלמה של מהות הדברים הפרטיים.',
+                significance: 'מגשר בין האוניברסלי לפרטי ומוליד את השמחה העילאית ואת אהבת אלוהים השכלית.'
+            },
+            {
+                id: 'amor-dei',
+                hebrew: 'אהבת אלוהים השכלית',
+                latin: 'Amor Dei Intellectualis',
+                ethicsRef: 'אתיקה ה\', משפטים ל"ב–ל"ו',
+                definition: 'השמחה והשלמות העילאית הנובעות מההכרה האינטואיטיבית (הסוג השלישי) של האל-הטבע כמקור כל היש. זוהי אהבה נצחית שבה שכל האדם מזדהה עם הסדר הקוסמי.',
+                significance: 'שפינוזה קובע כי אהבת האדם את אלוהים היא חלק מאותה אהבה אינסופית שבה אלוהים אוהב את עצמו ומכיר את עצמו דרך התודעה האנושית.'
+            },
+            {
+                id: 'eternity-duration-time',
+                hebrew: 'נצח, מֶשֶׁךְ וזמן',
+                latin: 'Aeternitas, Duratio, Tempus',
+                ethicsRef: 'אתיקה א\', הגדרה ח\'; איגרת י"ב (איגרת האינסוף)',
+                definition: 'הבחנה אונטולוגית משולשת: הנצח (Aeternitas) הוא הקיום המוחלט של העצם והמהויות הלוגיות; המשך (Duratio) הוא ההתמדה הבלתי-מוגדרת של אופנים סופיים; הזמן (Tempus) הוא מדד מחשבתי של הדמיון להשוואה בין משכים.',
+                significance: 'מחלץ את מושג הנצח מן התפיסה העממית של "זמן ארוך מאוד" ומגדיר אותו כאיכות של אמת והכרח.'
+            },
+            {
+                id: 'sub-specie',
+                hebrew: 'מבחינת הנצח',
+                latin: 'Sub Specie Aeternitatis',
+                ethicsRef: 'אתיקה ב\', משפט מ"ד מסקנה ב\'; אתיקה ה\', משפט כ"ט',
+                definition: 'תפיסה של הדברים במנותק מזמן, מרחב ונסיבות מקריות, מתוך הבנת מקומם ונביעתם ההכרחית מתוך חוקי הטבע הנצחיים של אלוהים.',
+                significance: 'נקודת המבט התבונית והאינטואיטיבית המשחררת את האדם מחרדה קיומית ומתלות בחולף.'
+            },
+            {
+                id: 'hilaritas',
+                hebrew: 'הילריטאס (שמחה הוליסטית)',
+                latin: 'Hilaritas',
+                ethicsRef: 'אתיקה ד\', משפט מ"ב',
+                definition: 'שמחה הרמונית והוליסטית המקיפה את כל חלקי הגוף והנפש באופן שווה ובו-זמנית, להבדיל מעונג חלקי (Titillatio) העלול להפוך לאובססיה.',
+                significance: 'שפינוזה קובע כי הילריטאס לעולם אינה יכולה להגיע לידי עודף והיא תמיד טובה ומבריאה.'
+            },
+            {
+                id: 'beatitudo',
+                hebrew: 'אושר עילאי ומנוחת הנפש',
+                latin: 'Beatitudo & Animi Acquiescentia',
+                ethicsRef: 'אתיקה ד\', משפט נ"ב; אתיקה ה\', משפט מ"ב',
+                definition: 'מנוחת הנפש (Animi Acquiescentia) היא השמחה הנובעת מהתבוננות האדם בעצמו ובכוח פעולתו התבוני; האושר העילאי (Beatitudo) אינו שכר חיצוני על המידה הטובה אלא המידה הטובה עצמה.',
+                significance: 'הופך את הגאולה הפילוסופית למצב פנימי הווה ולא להבטחה לעולם הבא.'
+            },
+            {
+                id: 'entia-rationis',
+                hebrew: 'ישי תבונה',
+                latin: 'Entia Rationis',
+                ethicsRef: 'אתיקה א\', נספח; מחשבות מטאפיזיות א\', א\'',
+                definition: 'מושגים מופשטים (כגון זמן, מספר, מידה, טוב ורע מוסריים מוחלטים) שהשכל והדמיון מייצרים כדי לזכור, לסדר ולהשוות תופעות, אך אינם קיימים כישויות ממשיות בטבע.',
+                significance: 'מזהיר מפני בלבול בין כלי החשיבה האנושיים לבין המבנה האונטולוגי האמיתי של המציאות.'
+            }
+        ];
+
+        // 2. ARTICLES DATABASE (10 Comprehensive Scholarly Articles covering all 5 pillars)
+        const articlesData = [
+            {
+                id: 'art-1',
+                canonicalOrder: 1,
+                title: 'מוניזם ואימננטיות מוחלטת: "אלוהים או הטבע"',
+                subtitle: 'כיצד מוכיח שפינוזה את אחדות המציאות ומבטל את הפער בין בורא לנברא',
+                theme: 'metaphysics',
+                themeLabel: 'מטאפיזיקה ואונטולוגיה',
+                source: 'ethica-1',
+                sourceLabel: 'אתיקה חלק א\' (על אלוהים)',
+                level: 'intro',
+                levelLabel: 'מבוא מונגש (\'בגובה העיניים\')',
+                glossaryIds: ['substantia', 'attributum', 'modus', 'causa-sui', 'natura-naturans'],
+                executiveSummary: 'במציאות קיים עצם אחד ויחיד, אינסופי ונצחי, המזוהה כ"אלוהים או הטבע" (Deus sive Natura). כל מה שקיים בעולם אינו יצירה חיצונית של אל המצוי מעבר ליקום, אלא אופן (Modus) המתקיים ופועל בתוך המארג האימננטי האחד.',
+                coreInsights: [
+                    'אין מקום לשני עצמים בעלי אותו תואר: לו היו קיימים שני אלים או אל נפרד מן העולם, האחד היה מגביל את האחר ושולל את אינסופיותו.',
+                    'אלוהים הוא סיבה אימננטית (שוכנת-בתוך) ולא סיבה חולפת: הטבע היוצר (Natura Naturans) והטבע הנוצר (Natura Naturata) הם שני היבטים של אותה מציאות.',
+                    'אין פער בין אפשרות לוגית למימוש ממשי: כל מה שאינו מכיל סתירה פנימית נובע בהכרח מעוצמתו הסיבתית האינסופית של העצם.'
+                ],
+                detailedAnalysis: `
+                    <p>נקודת המוצא של שפינוזה ב<em>אתיקה</em> חלק א' מהפכנית בפשטותה הלוגית: <span class="glossary-link" onclick="openGlossaryDrawer('substantia')">עצם</span> הוא מה שקיים בפני עצמו ומושג מתוך עצמו. מרגע שמגדירים כך את העצם, מתברר כי לא ייתכן עצם סופי או נברא, שכן דבר שנברא תלוי בסיבתו ואינו מושג מתוך עצמו. מכאן גוזר שפינוזה את זיהוי האל עם מכלול המציאות: <span dir="ltr" class="font-semibold">Deus sive Natura</span>.</p>
+                    <p>בניגוד למסורת האריסטוטלית והתיאולוגית שראתה באל "מניע בלתי מונע" הניצב מחוץ לעולם, שפינוזה מציב אונטולוגיה של אימננטיות מוחלטת. העצם האינסופי מתבטא באינסוף <span class="glossary-link" onclick="openGlossaryDrawer('attributum')">תארים</span>, שמהם השכל האנושי תופס שניים: המחשבה (הממד התודעתי-מושגי) וההתפשטות (הממד החומרי-מרחבי). כוכבים, עצים, גופים אנושיים ומחשבות אינם עצמים עצמאיים, אלא <span class="glossary-link" onclick="openGlossaryDrawer('modus')">אופנים</span> – גלים באוקיינוס האינסופי של העצם האחד.</p>
+                    <p>באמצעות ההבחנה בין <span class="glossary-link" onclick="openGlossaryDrawer('natura-naturans')">טבע טובע וטבע טבוע</span>, שפינוזה שומר על ההבדל המושגי בין חוקי היסוד הפעילים של היקום לבין מערכת התופעות הנגזרות מהם, תוך שמירה על אחדות המציאות כולה כ<span class="glossary-link" onclick="openGlossaryDrawer('causa-sui')">סיבת-עצמו</span>.</p>
+                `,
+                example: 'דמיינו משוואה מתמטית של מעגל: כל התכונות הגיאומטריות של המעגל (שוויון הרדיוסים, יחס ההיקף לקוטר) נובעות מתוך עצם הגדרתו ללא צורך ב"יוצר" חיצוני שיכפה אותן. כך, לשיטת שפינוזה, היקום כולו נובע מתוך מהותו ההכרחית של האל-הטבע.'
+            },
+            {
+                id: 'art-2',
+                canonicalOrder: 2,
+                title: 'ההבחנה האונטולוגית בין נצח, מֶשֶׁךְ וזמן',
+                subtitle: 'עיון באיגרת האינסוף (איגרת י"ב) ובחלקים א\' וה\' של ה\'אתיקה\'',
+                theme: 'metaphysics',
+                themeLabel: 'מטאפיזיקה ואונטולוגיה',
+                source: 'tp',
+                sourceLabel: 'מאמר מדיני (TP) ואיגרות',
+                level: 'deep',
+                levelLabel: 'ניתוח פילוסופי מעמיק (רמת מחקר)',
+                glossaryIds: ['eternity-duration-time', 'sub-specie', 'entia-rationis', 'substantia'],
+                executiveSummary: 'אחת הטעויות הנפוצות במטאפיזיקה היא זיהוי הנצח עם "זמן אינסופי". שפינוזה מבחין בחדות בין הנצח (Aeternitas) כאיכות הקיום ההכרחית של העצם, המשך (Duratio) כהתמדת האופנים הסופיים, והזמן (Tempus) כישות תבונה ודמיון שנוצרה לצורכי מדידה.',
+                coreInsights: [
+                    'הנצח אינו כמות אינסופית של רגעים חולפים אלא אי-תלות בזמן: האמת שסכום זוויות המשולש הוא 180 מעלות אינה "נמשכת זמן רב", אלא קיימת בהכרח לוגי נצחי.',
+                    'המשך (Duratio) שייך לתחום האופנים הסופיים בלבד, שקיומם בפועל אינו נגזר אוטומטית ממהותם המופשטת אלא מתוך שרשרת הסיבות הטבעיות.',
+                    'הזמן (Tempus) הוא "עזר דמיון" (Auxilium imaginationis) – כלי מנטלי המשווה בין משכים שונים באמצעות תנועות מחזוריות (כגון סיבוב השמש או מחוגי שעון).'
+                ],
+                detailedAnalysis: `
+                    <p>באיגרת י"ב הנודעת (המכונה "איגרת האינסוף", ממוענת ללודוויג מאייר), שפינוזה מפרק את הבלבול הקטגורי שבין אינסוף ממשי לבין אינסוף מדומה הנובע מחלוקה אינסופית. כאשר בני אדם מדמיינים את הנצח כקו זמן הנמתח לאחור ולקדימה ללא סוף, הם משליכים את קטגוריות הדמיון על <span class="glossary-link" onclick="openGlossaryDrawer('substantia')">העצם</span>.</p>
+                    <p>על פי החלוקה המשולשת של <span class="glossary-link" onclick="openGlossaryDrawer('eternity-duration-time')">נצח, מֶשֶׁךְ וזמן</span>, הנצח הוא הקיום עצמו ככל שהוא מושג כנובע בהכרח מהגדרת הדבר הנצחי. לעומת זאת, המשך מתאר את עצם ההתמדה בקיום של פרטים בתוך הטבע. כאשר השכל מבקש למדוד ולהשוות את המשך של מאורע אחד למשנהו, הוא ממציא את מושג הזמן – המשתייך לקטגוריה של <span class="glossary-link" onclick="openGlossaryDrawer('entia-rationis')">ישי תבונה</span>.</p>
+                    <p>להבחנה זו השלכה קיומית דרמטית בחלק ה' של ה<em>אתיקה</em>: היכולת של הנפש האנושית לתפוס את הדברים <span class="glossary-link" onclick="openGlossaryDrawer('sub-specie')">מבחינת הנצח</span> אינה הבטחה להישארות הנפש בזמן לאחר המוות, אלא חוויה תודעתית בהווה שבה השכל מזדהה עם אמיתות נצחיות הבלתי-תלויות בשינויי הגוף החולף.</p>
+                `,
+                example: 'ההבדל בין תפיסה בזמן לתפיסה בנצח דומה להבדל בין קריאת סימפוניה תו אחר תו לאורך 40 דקות (Duratio/Tempus) לבין הבנת המבנה ההרמוני השלם של היצירה כיחידה מושגית אחת (Aeternitas).'
+            },
+            {
+                id: 'art-3',
+                canonicalOrder: 3,
+                title: 'שלילת הטלאולוגיה ו"מקלטם של הבורים"',
+                subtitle: 'פירוק אשליית התכליתיות, ההשגחה והניסים בנספח לחלק א\' של ה\'אתיקה\'',
+                theme: 'metaphysics',
+                themeLabel: 'מטאפיזיקה ואונטולוגיה',
+                source: 'ethica-1',
+                sourceLabel: 'אתיקה חלק א\' (על אלוהים)',
+                level: 'intro',
+                levelLabel: 'מבוא מונגש (\'בגובה העיניים\')',
+                glossaryIds: ['entia-rationis', 'causa-sui', 'natura-naturans'],
+                executiveSummary: 'בטבע אין מטרות, תכליות, כוונות נסתרות או ניסים. שפינוזה חושף את המנגנון הפסיכולוגי שגרם לבני האדם להמציא אל אנושי הפועל למען תכליות, ומכנה את המפלט להסברים תכליתיים "מקלטם של הבורים" (Asylum ignorantiae).',
+                coreInsights: [
+                    'הטבע פועל מתוך סיבתיות יעילה (Efficient Causality) בלבד – מתוך הכרח טבעו, ולא למען מטרה עתידית.',
+                    'ייחוס תכלית לאלוהים פוגע בשלמותו: מי שפועל למען מטרה חסר את הדבר שאליו הוא שואף, ואילו האל האינסופי שלם מכל בחינה.',
+                    'מושגי "טוב", "רע", "סדר" ו"יופי" אינם תכונות אובייקטיביות של היקום אלא השלכות סובייקטיביות של הדמיון האנושי.'
+                ],
+                detailedAnalysis: `
+                    <p>בנספח המפורסם לחלק א' של ה<em>אתיקה</em>, שפינוזה עוצר את המהלך הגיאומטרי כדי לעקור מן השורש את הדעה הקדומה היסודית ביותר של האנושות: ההנחה שהטבע כולו תוכנן לתועלת האדם. כיצד נולדה אשליה זו? בני אדם נולדים בורים ביחס לסיבות הדברים, אך מודעים לרצונותיהם ולתועלתם. מתוך כך הם מניחים שגם הטבע כולו – השמש, הגשם, הפירות – נוצר על ידי שליט עליון שכוון לטובתם.</p>
+                    <p>כאשר מתרחשות קטסטרופות (רעידות אדמה, מחלות, סערות), המאמין הטלאולוגי אינו זונח את תפיסתו אלא טוען ש"דרכי האל נסתרות". שפינוזה לועג למהלך זה ומכנה אותו <strong>"מקלטם של הבורים"</strong> (<span dir="ltr">Asylum ignorantiae</span>) – הפיכת חוסר הידיעה עצמו להוכחה לקיומה של השגחה.</p>
+                    <p>יתרה מזאת, שפינוזה טוען כי המדע המתמטי, העוסק במהויות ובסיבות הכרחיות ללא תכליות, הוא שהציל את האנושות מאשליה זו. שלמותו של דבר בטבע אינה נמדדת לפי התאמתו לציפיות האדם (שהן <span class="glossary-link" onclick="openGlossaryDrawer('entia-rationis')">ישי תבונה</span>), אלא לפי מידת הממשות והעוצמה של <span class="glossary-link" onclick="openGlossaryDrawer('natura-naturans')">הטבע הטובע</span> הפועל בו.</p>
+                `,
+                example: 'כאשר אבן נופלת מגג ופוגעת בעובר אורח, הדמיון הטלאולוגי שואל "מדוע האל רצה להעניש אדם זה?". החקירה השפינוזיסטית בודקת את שרשרת הסיבות הפיזיקליות: רוח שהחלישה את המלט, כוח הכבידה, וההחלטה של האדם לצעוד באותה שעה ברחוב – מפגש הכרחי של חוקי טבע ללא כוונה נסתרת.'
+            },
+            {
+                id: 'art-4',
+                canonicalOrder: 4,
+                title: 'היררכיית שלושת סוגי ההכרה: מדמיון לאינטואיציה',
+                subtitle: 'הדרך האפיסטמולוגית מהכרה מקוטעת אל ראייה כוללת של האמת',
+                theme: 'epistemology',
+                themeLabel: 'תורת ההכרה ולוגיקה',
+                source: 'ethica-2',
+                sourceLabel: 'אתיקה חלק ב\' (טבע הנפש וההכרה)',
+                level: 'deep',
+                levelLabel: 'ניתוח פילוסופי מעמיק (רמת מחקר)',
+                glossaryIds: ['idea-adaequata', 'notiones-communes', 'scientia-intuitiva', 'sub-specie'],
+                executiveSummary: 'שפינוזה מדרג את ההכרה האנושית לשלוש מדרגות: הדמיון (מקור הטעות והשעבוד), התבונה המדעית הפועלת באמצעות מושגים משותפים, והמדע האינטואיטיבי התופס באופן בלתי-אמצעי את מהות הפרטים מתוך נביעתם מן האל.',
+                coreInsights: [
+                    'הטעות אינה ישות חיובית אלא חסרון של ידיעה: אידיאה שקרית היא פשוט אידיאה מקוטעת ובלתי-הולמת של הדמיון.',
+                    'התבונה (הסוג השני) מתגברת על העיוות החושי באמצעות "מושגים משותפים" (Notiones Communes) – חוקים אוניברסליים המשותפים לכל הדברים.',
+                    'המדע האינטואיטיבי (הסוג השלישי) מאחד את הכללי והפרטי: הוא רואה בבת-אחת כיצד הפרט הספציפי נובע מתוך תארי האל.'
+                ],
+                detailedAnalysis: `
+                    <p>בחלק ב' של ה<em>אתיקה</em> (משפט מ', עיון ב'), שפינוזה משרטט את המפה האפיסטמולוגית של התודעה האנושית. <strong>הסוג הראשון של ההכרה (הדמיון – Imaginatio)</strong> כולל תפיסה חושית מקרית, שמועות והכללות אמפיריות גסות. כשאנו מביטים בשמש, הדמיון מציג אותה ככדור קטן המרוחק מאיתנו מאתיים רגל. הטעות אינה ברושם החושי עצמו, אלא בהיעדר הידיעה של חוקי האופטיקה והמרחק האמיתי – כלומר בהיעדר <span class="glossary-link" onclick="openGlossaryDrawer('idea-adaequata')">אידיאה אדקוואטית</span>.</p>
+                    <p><strong>הסוג השני של ההכרה (התבונה – Ratio)</strong> מבוסס על <span class="glossary-link" onclick="openGlossaryDrawer('notiones-communes')">מושגים משותפים</span> ועל אידיאות הולמות של תכונות הדברים. כאן פועלים המתמטיקה, הפיזיקה וההיסק הדדוקטיבי. התבונה תופסת את הדברים לא כמקריים אלא כהכרחיים ו<span class="glossary-link" onclick="openGlossaryDrawer('sub-specie')">מבחינת הנצח</span>.</p>
+                    <p>אך הפסגה האפיסטמולוגית היא <strong>הסוג השלישי: <span class="glossary-link" onclick="openGlossaryDrawer('scientia-intuitiva')">המדע האינטואיטיבי</span></strong>. בעוד התבונה מסיקה כללים אוניברסליים צעד אחר צעד, האינטואיציה השכלית רואה באופן סינתטי ומיידי את מהותו הייחודית של פרט קונקרטי מתוך הבנת האל-הטבע. זוהי ידיעה חיה, טרנספורמטיבית, המולידה את השחרור הרגשי העליון.</p>
+                `,
+                example: 'שפינוזה מדגים זאת באמצעות מציאת המספר הרביעי ביחס פרופורציונלי (1:2 = 3:X). סוחר זוכר כלל בעל-פה בלי להבין למה (דמיון); מתמטיקאי מוכיח זאת מתוך תכונות היחסים של אוקלידס (תבונה); ואילו במספרים פשוטים כמו 1, 2 ו-3, השכל רואה מיד ובבת-אחת מתוך היחס עצמו שהמספר הרביעי הוא 6 (מדע אינטואיטיבי).'
+            },
+            {
+                id: 'art-5',
+                canonicalOrder: 5,
+                title: 'תרפיה קוגניטיבית והתמרת הרגשות הסבילים',
+                subtitle: 'כיצד הבנה שכלית ברורה מפרקת כעס, שנאה וחרדה ללא דיכוי',
+                theme: 'ethics',
+                themeLabel: 'רגשות וחירות (אתיקה)',
+                source: 'ethica-5',
+                sourceLabel: 'אתיקה חלק ה\' (חירות האדם)',
+                level: 'intro',
+                levelLabel: 'מבוא מונגש (\'בגובה העיניים\')',
+                glossaryIds: ['idea-adaequata', 'conatus', 'beatitudo', 'hilaritas'],
+                executiveSummary: 'הפילוסופיה של שפינוזה מתפקדת כתרפיה קוגניטיבית רדיקלית: רגש שהוא סבילות (תשוקה משעבדת) חדל מלהיות כזה ברגע שאנו מגבשים לגביו אידיאה ברורה ומובחנת ומבינים את סיבותיו ההכרחיות.',
+                coreInsights: [
+                    'אין להילחם ברגש באמצעות כוח רצון עיוור; רגש יכול להיחלש או להיעקר רק על ידי רגש חזק ומנוגד לו, והכרת האמת עצמה יוצרת רגש פעיל של שמחה.',
+                    'ככל שאנו תופסים אירוע כנובע מתוך שרשרת סיבות הכרחית ולא מתוך "בחירה חופשית" זדונית של הזולת, עוצמת השנאה והכעס כלפיו פוחתת דרמטית.',
+                    'התמרת הרגשות אינה הופכת את האדם לאדיש, אלא מעבירה אותו ממצב של סבילות (Passio) למצב של פעילות (Actio) ומנוחת נפש.'
+                ],
+                detailedAnalysis: `
+                    <p>בחלק ה' של ה<em>אתיקה</em> (משפט ג'), שפינוזה מנסח את אחד המשפטים המבריקים בתולדות הפסיכולוגיה: <em>"רגש שהוא סבילות חדל מלהיות סבילות ברגע שאנו יוצרים לעצמנו אידיאה ברורה ומובחנת ממנו"</em>. בניגוד לסטואיקנים שסברו שהתבונה יכולה לשלוט ברגשות באופן מוחלט על ידי החלטת רצון, שפינוזה מכיר בכך שהאדם הוא חלק מן הטבע ונתון לכוחות רגשיים אדירים.</p>
+                    <p>כיצד בכל זאת מושגת החירות? כאשר אדם נפגע מחברו, הדמיון מבודד את החבר ומייחס לו רצון חופשי מוחלט להזיק – דבר המבעיר שנאה ורצון לנקמה. אולם כאשר האדם מפעיל את שכלו ומגבש <span class="glossary-link" onclick="openGlossaryDrawer('idea-adaequata')">אידיאה אדקוואטית</span> על המצב, הוא מבין שהתנהגותו של החבר נגזרה מתוך מכלול נסיבות, חינוך, חולשות וסיבות טבעיות בלתי-נמנעות.</p>
+                    <p>הבנה זו אינה מצדיקה פגיעה, אך היא מנתקת את הרגש המכאיב מן המושא החיצוני ומעבירה את האדם ממצב של תגובה סבילה למימוש פעיל של ה<span class="glossary-link" onclick="openGlossaryDrawer('conatus')">קונאטוס</span> התבוני שלו. התוצאה היא <span class="glossary-link" onclick="openGlossaryDrawer('beatitudo')">מנוחת הנפש</span> ושמחה הרמונית (<span class="glossary-link" onclick="openGlossaryDrawer('hilaritas')">הילריטאס</span>).</p>
+                `,
+                example: 'עקרונותיו של שפינוזה בחלק ה\' השפיעו ישירות על מייסדי הטיפול הקוגניטיבי המודרני (כגון אלברט אליס ואהרון בק): זיהוי האמונה הלא-רציונלית המסתתרת מאחורי הרגש, פירוק המוחלטות שלה, והמרתה בהבנה מציאותית ובהירה המפחיתה סבל נפשי.'
+            },
+            {
+                id: 'art-6',
+                canonicalOrder: 6,
+                title: 'הקונאטוס ואתיקה של עוצמה במקום מוסר של אשמה',
+                subtitle: 'הגדרת המידה הטובה ככוח פעולה ודחיית הרגשות המדכאים בחלקים ג\' וד\'',
+                theme: 'ethics',
+                themeLabel: 'רגשות וחירות (אתיקה)',
+                source: 'ethica-3',
+                sourceLabel: 'אתיקה חלק ג\' (מקור הרגשות)',
+                level: 'deep',
+                levelLabel: 'ניתוח פילוסופי מעמיק (רמת מחקר)',
+                glossaryIds: ['conatus', 'hilaritas', 'beatitudo', 'entia-rationis'],
+                executiveSummary: 'שפינוזה מייסד אתיקה נטורליסטית של העצמה: המידה הטובה (Virtus) זהה לעוצמה ולכוח הקיום של האדם. "טוב" הוא מה שמגדיל את כוח הפעולה שלנו, ו"רע" הוא מה שמחליש אותו – תוך דחייה נחרצת של מוסר החרטה, האשמה ושפלות הרוח.',
+                coreInsights: [
+                    'איננו שואפים לדבר מפני שאנו שופטים אותו כטוב; להיפך – אנו שופטים דבר כטוב מפני שאנו שואפים אליו מתוך הקונאטוס שלנו.',
+                    'שלושת הרגשות הראשוניים הם תשוקה (מודעות לקונאטוס), שמחה (מעבר לשלמות גדולה יותר) ועצב (מעבר לשלמות פחותה).',
+                    'חרטה, רחמים וענווה מדכאת אינם מידות טובות: מי שמתחרט על מעשהו אומלל פעמיים וחלש פעמיים.'
+                ],
+                detailedAnalysis: `
+                    <p>בחלק ג' של ה<em>אתיקה</em>, שפינוזה מצהיר כי יתבונן במעשי האדם וברגשותיו <em>"כאילו היה מדובר בקווים, בשטחים או בגופים"</em> – כלומר, ללא הטפה מוסרנית או לעג, אלא מתוך הבנת חוקי הטבע. בלב הפסיכולוגיה הזו ניצב <span class="glossary-link" onclick="openGlossaryDrawer('conatus')">הקונאטוס</span>: השאיפה הפנימית של כל יש להתמיד בישותו ולהרחיב את כוח פעולתו.</p>
+                    <p>מתוך דינמיקת הקונאטוס נגזרת הבחנה חדה בין <strong>שמחה (Laetitia)</strong> ל<strong>עצב (Tristitia)</strong>. שמחה אינה רק תחושה נעימה; היא המעבר האונטולוגי של הגוף והנפש מרמת שלמות וכוח פעולה נמוכה לרמה גבוהה יותר. עצב הוא הירידה בכוח הפעולה. מכאן נולדת המהפכה האתית של שפינוזה בחלק ד': המידה הטובה (<span dir="ltr">Virtus</span>, מלשון <span dir="ltr">Vis</span> – כוח) היא עצם מימוש טבענו התבוני.</p>
+                    <p>משום כך שפינוזה פוסל את מסורת המוסר הסגפנית המקדשת סבל, אשמה וחרטה. חרטה אינה מידה טובה מפני שהיא נובעת מחוסר תבונה (עצב על מעשה שנעשה מתוך תשוקה עיוורת), ומוסיפה חולשה על חולשה. תחת זאת, שפינוזה מציב את אידיאל החיים של האדם החופשי: <em>"לפעול היטב ולשמוח"</em> (<span dir="ltr">Bene agere et laetare</span>), תוך טיפוח <span class="glossary-link" onclick="openGlossaryDrawer('hilaritas')">הילריטאס</span> – שמחה המזינה את כל מערכות החיים.</p>
+                `,
+                example: 'בהבדל שבין יין המשכר (עונג חלקי – Titillatio, המגרה איבר אחד ומשתק את השכל) לבין פעילות אינטלקטואלית, אמנותית או חברתית מפרה (שמחה הוליסטית – Hilaritas), שפינוזה ממחיש כיצד אתיקה של עוצמה מבחינה בין התמכרות מחלישה לבין צמיחה בת-קיימא.'
+            },
+            {
+                id: 'art-7',
+                canonicalOrder: 7,
+                title: 'אהבת אלוהים השכלית (Amor Dei Intellectualis) כשיא הגאולה',
+                subtitle: 'המפגש בין אינטואיציה, נצחיות הנפש ואהבת היקום בחלק ה\'',
+                theme: 'epistemology',
+                themeLabel: 'תורת ההכרה ולוגיקה',
+                source: 'ethica-5',
+                sourceLabel: 'אתיקה חלק ה\' (חירות האדם)',
+                level: 'deep',
+                levelLabel: 'ניתוח פילוסופי מעמיק (רמת מחקר)',
+                glossaryIds: ['amor-dei', 'scientia-intuitiva', 'sub-specie', 'beatitudo'],
+                executiveSummary: 'בפסגת ה\'אתיקה\' מתמזגים השכל והרגש העליון: ההכרה האינטואיטיבית של הדברים הפרטיים מתוך תארי האל מולידה אהבה שכלית נצחית, שבה האדם אינו מבקש שאלוהים יאהב אותו בחזרה, אלא חווה את אהבתו שלו כחלק מהאהבה שבה אלוהים אוהב את עצמו.',
+                coreInsights: [
+                    'מי שאוהב את אלוהים באמת אינו יכול לשאוף שאלוהים יאהב אותו בתמורה (אתיקה ה\', משפט י"ט), שכן ייחוס רגשות אנושיים לאל מבטל את טבעו הנצחי.',
+                    'אהבת אלוהים השכלית היא האהבה היחידה שאינה יכולה להפוך לשנאה או לקנאה, והיא גדלה ככל שיותר בני אדם שותפים לה.',
+                    'האושר העילאי (Beatitudo) אינו גמול חיצוני על ריסון היצרים, אלא עצם היכולת לרסן את היצרים מתוך השמחה שבידיעת האמת.'
+                ],
+                detailedAnalysis: `
+                    <p>החצי השני של חלק ה' של ה<em>אתיקה</em> נחשב לאחד הטקסטים המורכבים והנשגבים בפילוסופיה המערבית. שפינוזה עובר מדיון בטכניקות לריסון הרגשות אל תיאור חווייתה של הנפש הפועלת מתוך <span class="glossary-link" onclick="openGlossaryDrawer('scientia-intuitiva')">המדע האינטואיטיבי</span>. כאשר התודעה תופסת את עצמה ואת העולם <span class="glossary-link" onclick="openGlossaryDrawer('sub-specie')">מבחינת הנצח</span>, נולדת שמחה טהורה המלווה באידיאה של האל כסיבתה – וזוהי <span class="glossary-link" onclick="openGlossaryDrawer('amor-dei')">אהבת אלוהים השכלית</span>.</p>
+                    <p>שפינוזה מנסח כאן פרדוקס מיסטי-רציונלי מרהיב: מצד אחד, אלוהים אינו אוהב ואינו שונא איש במובן האנושי; מצד שני, אהבת אלוהים השכלית של הנפש היא ממש חלק מן האהבה האינסופית שבה אלוהים אוהב את עצמו. כלומר, כאשר השכל האנושי מבין את סדר היקום, היקום עצמו נעשה מודע לעצמו דרך התודעה האנושית.</p>
+                    <p>במשפט הסיום של הספר (משפט מ"ב), שפינוזה חותם את המהלך כולו בקביעה כי <span class="glossary-link" onclick="openGlossaryDrawer('beatitudo')">האושר העילאי</span> אינו שכר על המידה הטובה, אלא המידה הטובה עצמה: רק מתוך החירות הפנימית והשמחה שבידיעה מסוגל האדם לשלוט בתשוקותיו הסבילות.</p>
+                `,
+                example: 'בניגוד לרכוש חומרי או למעמד חברתי – שככל שאדם אחד צובר מהם יותר, כך נותר לאחרים פחות (משחק סכום אפס המעורר קנאה) – אהבת אלוהים השכלית היא טוב משותף: ככל שיותר בני אדם מבינים את האמת ושותפים לה, כך גדלה והולמת השמחה של כל אחד מהם.'
+            },
+            {
+                id: 'art-8',
+                canonicalOrder: 8,
+                title: 'ריאליזם פוליטי: "הזכות היא העוצמה" ותכלית החירות',
+                subtitle: 'מהנדסת המוסדות ועד ההגנה על הדמוקרטיה וחופש הביטוי',
+                theme: 'politics',
+                themeLabel: 'פוליטיקה, דת ומדינה',
+                source: 'ttp',
+                sourceLabel: 'מאמר תיאולוגי-מדיני (TTP)',
+                level: 'intro',
+                levelLabel: 'מבוא מונגש (\'בגובה העיניים\')',
+                glossaryIds: ['conatus', 'notiones-communes', 'substantia'],
+                executiveSummary: 'בפילוסופיה המדינית שלו, שפינוזה דוחה את האוטופיה ובונה תורת מדינה ריאליסטית: במצב הטבע זכותו של כל פרט משתרעת כמידת עוצמתו. המדינה קמה כדי להמיר פחד הדדי בביטחון, אך תכליתה העליונה אינה להפוך אזרחים לרובוטים ממושמעים אלא להבטיח את חירות המחשבה והדיבור.',
+                coreInsights: [
+                    'ריאליזם של יצרים: בני אדם מונעים על ידי יצרים ותועלת עצמית ולא על ידי תבונה טהורה; לכן יציבות המדינה תלויה בהנדסת מוסדות חכמה ולא בטוב לבם של השליטים.',
+                    'גבולות הריבונות: המדינה יכולה וצריכה לאכוף חוקים על מעשים חיצוניים, אך אין לה יכולת או זכות לשלוט על מחשבותיו ודעותיו של האזרח.',
+                    'הדמוקרטיה היא המשטר הטבעי והיציב ביותר משום שהיא מונעת את הניכור שבין השליט לנשלט ומגייסת את תבונת הכלל.'
+                ],
+                detailedAnalysis: `
+                    <p>בפתיחת ה<em>מאמר המדיני</em>, שפינוזה מבקר את הפילוסופים המתייחסים לבני אדם לא כפי שהם אלא כפי שהיו רוצים שיהיו, ולכן כותבים סאטירה או אוטופיה במקום מדע מדינה. בהמשך ישיר לתורת <span class="glossary-link" onclick="openGlossaryDrawer('conatus')">הקונאטוס</span>, שפינוזה קובע כי במצב הטבע דגים גדולים אוכלים דגים קטנים בזכות טבעית עליונה – כלומר, הזכות הטבעית זהה לעוצמת הקיום בפועל.</p>
+                    <p>המעבר אל המדינה מתרחש משום שבמצב הטבעי כל פרט שרוי בפחד מתמיד וחלש מול כל השאר, ואילו איחוד הכוחות מעניק לכל אחד ביטחון ויכולת לפתח את שכלו באמצעות <span class="glossary-link" onclick="openGlossaryDrawer('notiones-communes')">מושגים משותפים</span>. מכאן גוזר שפינוזה בפרק כ' של ה<em>מאמר התיאולוגי-מדיני</em> את המסקנה הנועזת ביותר של העת החדשה המוקדמת: <strong>תכלית המדינה היא החירות (<span dir="ltr">Finis Reipublicae libertas est</span>)</strong>.</p>
+                    <p>שלטון המנסה להכתיב לאזרחיו מה לחשוב, מה לומר ומה להאמין הופך את האזרחים הישרים למורדים ואת הצבועים למקורבים לשלטון. בכך השליט העריץ עצמו הופך לגורם החתרני המערער את יציבות המדינה.</p>
+                `,
+                example: 'שפינוזה מביא את עירו אמסטרדם כמודל חי לכך שסובלנות מחשבתית וחופש פולחן וביטוי אינם מחלישים את המדינה אלא הופכים אותה למרכז משגשג של מדע, מסחר וביטחון אזרחי.'
+            },
+            {
+                id: 'art-9',
+                canonicalOrder: 9,
+                title: 'ביקורת המקרא והפרדת הדת מן הריבונות האזרחית',
+                subtitle: 'המתודה ההיסטורית-פילולוגית ב\'מאמר התיאולוגי-מדיני\'',
+                theme: 'politics',
+                themeLabel: 'פוליטיקה, דת ומדינה',
+                source: 'ttp',
+                sourceLabel: 'מאמר תיאולוגי-מדיני (TTP)',
+                level: 'deep',
+                levelLabel: 'ניתוח פילוסופי מעמיק (רמת מחקר)',
+                glossaryIds: ['idea-adaequata', 'entia-rationis', 'substantia'],
+                executiveSummary: 'כדי לחלץ את המרחב הפוליטי והמדעי משליטת התיאולוגים, שפינוזה מנסח מתודה מהפכנית לפרשנות כתבי הקודש: יש לפרש את המקרא מתוך עצמו ומתוך הקשרו ההיסטורי והלשוני, מתוך הבנה שתכליתו להורות ציות וצדקה להמון – ולא ללמד אמת פילוסופית או מדעית.',
+                coreInsights: [
+                    'עקרון Sola Scriptura רציונלי: הבנת המקרא אינה נגזרת מאמיתות התבונה אלא מניתוח לשוני והיסטורי של הטקסטים, מחבריהם וקהל היעד שלהם.',
+                    'נבואה אינה ידיעה שכלית עילאית אלא כוח דמיון עשיר: הנביאים דיברו בשפת ההמון ובהתאם לדימויי תקופתם.',
+                    'הפרדת רשויות: הפילוסופיה מבקשת אמת, ואילו הדת מבקשת ציות, צדק וחסד; כפיית סמכות דתית על המדינה היא מקור למלחמות אזרחים.'
+                ],
+                detailedAnalysis: `
+                    <p>ה<em>מאמר התיאולוגי-מדיני</em> (1670) נכתב מתוך דחיפות פוליטית: מאבק נגד ניסיונותיהם של אנשי הכמורה הקלוויניסטים בהולנד להשתלט על המרחב הציבורי ולצנזר את המדע החדש. שפינוזה מראה כי שורש הרע הוא הערבוב בין תיאולוגיה לפילוסופיה.</p>
+                    <p>באמצעות ביקורת המקרא ההיסטורית-פילולוגית (הטוענת בין היתר כי עזרא הסופר ערך חלקים ניכרים מן התורה), שפינוזה מראה שהנביאים לא היו פילוסופים בעלי <span class="glossary-link" onclick="openGlossaryDrawer('idea-adaequata')">אידיאות אדקוואטיות</span> על אסטרונומיה או מטאפיזיקה, אלא אנשים בעלי דמיון חי שהשתמשו בדימויים מוכרים כדי להניע את העם להתנהגות מוסרית של צדק ואהבת הרע.</p>
+                    <p>לכן, אמונה דתית אינה נמדדת בנכונות תיאורטית של דוגמות (שהן לעיתים <span class="glossary-link" onclick="openGlossaryDrawer('entia-rationis')">ישי תבונה</span> של הדמיון), אלא בפירותיה המעשיים. במדינה מתוקנת, הפולחן הציבורי החיצוני חייב להיות כפוף לריבון האזרחי כדי למנוע פיצול והסתה, בעוד האמונה הפנימית וחקר האמת נותרים חופשיים לחלוטין.</p>
+                `,
+                example: 'כאשר ספר יהושע מספר ש"השמש עמדה דום", שפינוזה מסביר שאין לנסות לאנוס את הפסוק כך שיתאים לאסטרונומיה של קופרניקוס או לפסול את המדע בשמו: יהושע והעם האמינו שהשמש נעה סביב הארץ, והטקסט משקף את תודעת תקופתו כדי להעביר מסר דתי-היסטורי.'
+            },
+            {
+                id: 'art-10',
+                canonicalOrder: 10,
+                title: 'שפינוזה, המזרח והמודרניות: העצמה מול ריקון והביקורת של שסטוב',
+                subtitle: 'דיאלוג השוואתי בין רציונליזם אימננטי, בודהיזם, יוגה ואקזיסטנציאליזם',
+                theme: 'east-comparative',
+                themeLabel: 'תרגול מנטלי והשוואה למזרח (בודהיזם/יוגה)',
+                source: 'ethica-5',
+                sourceLabel: 'אתיקה חלק ה\' (חירות האדם)',
+                level: 'comparative',
+                levelLabel: 'מחקר השוואתי וביקורתי',
+                glossaryIds: ['conatus', 'amor-dei', 'sub-specie', 'hilaritas', 'substantia'],
+                executiveSummary: 'השוואה מעמיקה בין שפינוזה למסורות המזרח חושפת אבחנה משותפת באשר לשורש הסבל (בורות ואשליית ה"אני" הנפרד), אך פער דרמטי בפתרון: בעוד הבודהיזם הקלאסי חותר לכיבוי ההשתוקקות (Nirvāṇa), שפינוזה דוגל בהעצמת הקונאטוס. מנגד, לב שסטוב מבקר את שפינוזה על כך שהמיר את הזעקה האנושית של איוב בשלווה לוגית.',
+                coreInsights: [
+                    'שפינוזה מול בודהיזם ויוגה: שניהם מפרקים את אשליית האני האוטונומי, אך שפינוזה אינו מבקש לשתק את התשוקה אלא להתמיר אותה לתשוקה תבונית ושמחת חיים (Hilaritas).',
+                    'ביקורת לב שסטוב ("אתונה מול ירושלים"): שסטוב מאשים את שפינוזה בבניית "בית סוהר לוגי" המוותר על הנס ועל זעקת היחיד הסובל לטובת הכרח מתמטי קר.',
+                    'מבשר החילון והמודרניות: הצבת האדם כחלק בלתי-נפרד מן הטבע ("לא ממלכה בתוך ממלכה") סללה את הדרך למדע המודרני, לפסיכולוגיה ולאיינשטיין.'
+                ],
+                detailedAnalysis: `
+                    <p>המפגש בין הגותו של שפינוזה לבין מסורות המזרח (בודהיזם טהרוואדה, זן, נגרג'ונה ויוגה) מרתק חוקרים בני זמננו. שתי המסורות מזהות כי הסבל האנושי נובע מן הבורות של הדמיון, המבודד את ה"אני" מרשת הסיבות הכוללת. בדומה למושג הריקות (<span dir="ltr">Śūnyatā</span>) אצל נגרג'ונה או לאי-הדואליות בזן, שפינוזה מראה כי לפרט הסופי אין קיום עצמאי מנותק מן <span class="glossary-link" onclick="openGlossaryDrawer('substantia')">העצם</span> האחד.</p>
+                    <p>עם זאת, נקודת ההכרעה הפוכה: הבודהיזם הקלאסי מזהה את ההשתוקקות (<span dir="ltr">Taṇhā</span>) כשורש הסבל וחותר לכיבויה (<span dir="ltr">Nirvāṇa</span>). לעומתו, שפינוזה מעמיד את <span class="glossary-link" onclick="openGlossaryDrawer('conatus')">הקונאטוס</span> – התשוקה להתמיד ולהתעצם – כמהות האדם עצמה. השחרור השפינוזיסטי אינו כיבוי הרצון אלא העצמתו והפנייתו אל <span class="glossary-link" onclick="openGlossaryDrawer('amor-dei')">אהבת אלוהים השכלית</span> ו<span class="glossary-link" onclick="openGlossaryDrawer('hilaritas')">הילריטאס</span>.</p>
+                    <p>מן העבר השני, ההוגה האקזיסטנציאליסט לב שסטוב הציב את שפינוזה כנציג המובהק של "אתונה" (התבונה וההכרח) מול "ירושלים" (האמונה המקראית ואיוב). שסטוב טען כי תפיסת העולם <span class="glossary-link" onclick="openGlossaryDrawer('sub-specie')">מבחינת הנצח</span> הופכת את האדם לאבן חסרת חופש שאינה מעזה להתקומם נגד המוות והמוגבלות. שפינוזה היה משיב כי ההתקוממות נגד חוקי המציאות היא מקור השעבוד, ואילו קבלת ההכרח מתוך הבנה היא הלידה מחדש של החירות האמיתית.</p>
+                `,
+                example: 'כאשר אלברט איינשטיין נשאל האם הוא מאמין באלוהים, הוא השיב את תשובתו המפורסמת: "אני מאמין באלוהים של שפינוזה, המגלה את עצמו בהרמוניה החוקית של כל הקיים, ולא באלוהים העוסק בגורלותיהם ובמעשיהם של בני אדם" – עדות חיה להמשכיות המודרנית של המהפכה השפינוזיסטית.'
+            }
+        ];
+
+        // 3. COMPARATIVE MATRIX DATABASE (9 Thinkers / Traditions)
+        const thinkersData = [
+            {
+                id: 'spinoza',
+                name: 'ברוך שפינוזה',
+                subtitle: 'מוניזם אימננטי ורציונליזם',
+                reality: 'עצם אחד ויחיד אינסופי (Deus sive Natura). אין בורא שמחוץ לעולם; הכל מתקיים בתוך חוקיות הטבע ההכרחית.',
+                selfDesire: 'ה"אני" הוא אופן (Modus) סופי. המהות היא הקונאטוס – השאיפה להתמיד ולהעצים את כוח הקיום. אין לדכא תשוקה אלא להאיר אותה בתבונה.',
+                sufferingLiberation: 'הסבל נובע מאידיאות מקוטעות של הדמיון ומסבילות. השחרור מושג דרך מדע אינטואיטיבי ואהבת אלוהים השכלית.',
+                bodyWorld: 'פסיכו-פיזיקליזם מקביל: הגוף והנפש הם אותו דבר עצמו הנתפס בשני תארים. שמחה הוליסטית (Hilaritas) מרוממת את הגוף והנפש יחד.',
+                ethicsGoal: 'חירות השכל, העצמת כוח הפעולה, אושר עילאי (Beatitudo) בהווה, ומדינה דמוקרטית המבטיחה חופש מחשבה.'
+            },
+            {
+                id: 'theravada',
+                name: 'בודהיזם טהרוואדה',
+                subtitle: 'Anattā, Taṇhā, Nirvāṇa',
+                reality: 'התהוות מותנית (Pratītyasamutpāda) – רשת דינמית של תופעות חולפות ללא עצם קבוע או אל בורא.',
+                selfDesire: 'ה"אני" הקבוע הוא אשליה (Anattā). ההשתוקקות וההיאחזות (Taṇhā) הן שורש הסבל שיש לעקור מן השורש.',
+                sufferingLiberation: 'הסבל (Dukkha) נובע מבורות והיאחזות בחולף. השחרור (Nirvāṇa) הוא כיבוי ההשתוקקות והפסקת מעגל הלידה והסבל.',
+                bodyWorld: 'התבוננות מפוכחת בגוף ובתחושות כארעיים וחסרי מהות עצמית כדי לנתק את ההזדהות עמם.',
+                ethicsGoal: 'שלוות נפש (Upekkhā), חמלה, שחרור מוחלט מסבל והגעה לנירוואנה.'
+            },
+            {
+                id: 'zen',
+                name: 'זן בודהיזם ונגרג\'ונה',
+                subtitle: 'Śūnyatā ואי-דואליות',
+                reality: 'ריקות (Śūnyatā) – לכל התופעות אין קיום עצמאי נפרד; הסמסרה והנירוואנה הן אותה מציאות עצמה הנתפסת מתודעה שונה.',
+                selfDesire: 'המסת הדואליות שבין סובייקט לאובייקט. הרצון האגואיסטי מתפוגג מתוך נוכחות ישירה ונטולת מאמץ.',
+                sufferingLiberation: 'הסבל נובע מהמשגה מפצלת של השכל הדואלי. השחרור (Satori) הוא ראייה ישירה ובלתי-אמצעית של טבע המציאות כפי שהיא.',
+                bodyWorld: 'אי-דואליות מלאה: "לשאוב מים ולחטוב עצים" – חיי היומיום והגוף הם עצם התגלמות הדהרמה.',
+                ethicsGoal: 'חיים מתוך ספונטניות צלולה, חוסר היאחזות וחמלה אוניברסלית.'
+            },
+            {
+                id: 'yoga',
+                name: 'יוגה קלאסית (פאטנג\'לי)',
+                subtitle: 'תרגול מנטלי והשקטת התודעה',
+                reality: 'דואליזם של סאמקהיה: פורושה (תודעה טהורה עדה) מול פרקריטי (הטבע החומרי והמנטלי הפעיל).',
+                selfDesire: 'העצמי האמיתי (פורושה) נבדל מתנודות התודעה (Citta-vritti) ומהתשוקות של האגו.',
+                sufferingLiberation: 'הסבל נובע מהזדהות התודעה הטהורה עם תנודות המחשבה והרגש. השחרור (Kaivalya) מושג דרך תרגול מדיטטיבי וריכוז.',
+                bodyWorld: 'הגוף והנשימה משמשים כלי מעבדה לתרגול, ריסון והתמרת האנרגיה המנטלית.',
+                ethicsGoal: 'השקטת תנודות התודעה (Yogaś citta-vṛtti-nirodhaḥ) וחירות התודעה מהתניות הטבע.'
+            },
+            {
+                id: 'descartes',
+                name: 'רנה דקארט',
+                subtitle: 'דואליזם ורצון חופשי',
+                reality: 'שלושה עצמים: אל טרנסצנדנטי מושלם, עצם חושב (Res cogitans) ועצם מתפשט/חומרי (Res extensa).',
+                selfDesire: 'ה"אני" (הקוגיטו) הוא עצם רוחני מובחן בעל רצון חופשי אינסופי המסוגל להכריע בניגוד לתשוקות הגוף.',
+                sufferingLiberation: 'הטעות והחטא נובעים מכך שהרצון החופשי ממהר לשפוט מעבר למה שהשכל תופס בבהירות. השחרור הוא שליטת הרצון בתשוקות.',
+                bodyWorld: 'הגוף הוא מכונה פיזיקלית מנותקת מהנפש, המתקשרת עמה רק דרך בלוטת האצטרובל.',
+                ethicsGoal: 'שליטה רציונלית של הנפש בגוף, ודאות מדעית והיות "אדונים ובעלים על הטבע".'
+            },
+            {
+                id: 'nietzsche',
+                name: 'פרידריך ניטשה',
+                subtitle: 'העצמת החיים ואמור פאטי',
+                reality: 'התהוות דינמית של "הרצון לעוצמה" ללא סדר תבוני קבוע מראש או אל מטאפיזי.',
+                selfDesire: 'ה"אני" הוא ריבוי של יצרים הנאבקים זה בזה. יש לאשר ולהעצים את היצרים היוצרים (דומה לקונאטוס, אך ללא רציונליזם הרמוני).',
+                sufferingLiberation: 'הסבל הוא חלק הכרחי מהיצירה. השחרור הוא Amor Fati (אהבת הגורל) והתגברות עצמית (העל-אדם) מעבר למוסר האשמה.',
+                bodyWorld: 'הגוף הוא "התבונה הגדולה" – שלילה מוחלטת של עולמות שמעבר ושל סגפנות.',
+                ethicsGoal: 'יצירת ערכים חדשים, אישור החיים הטראגיים ומימוש מלוא העוצמה האנושית.'
+            },
+            {
+                id: 'machiavelli',
+                name: 'ניקולו מקיאוולי',
+                subtitle: 'ריאליזם פוליטי ועוצמה',
+                reality: 'זירה היסטורית דינמית הנשלטת על ידי מאבקי כוח, הכרח (Necessità) וגחמות המזל (Fortuna).',
+                selfDesire: 'האדם מונע על ידי שאפתנות, פחד ורצון לשמר את כוחו ורכושו – הנחת יסוד ריאליסטית לפוליטיקה.',
+                sufferingLiberation: 'כישלון פוליטי נובע מחולשה, תמימות מוסרית או חוסר התאמה לזמן. ההצלחה תלויה ב-Virtù (כושר פעולה ונחישות).',
+                bodyWorld: 'התמקדות במציאות הפוליטית הקונקרטית כפי שהיא, ללא אידיאליזציה דתית.',
+                ethicsGoal: 'יציבות המדינה, ביטחון האזרחים וחירות רפובליקנית המושגת באמצעות איזון יצרים (בסיס ישיר לשפינוזה הפוליטי).'
+            },
+            {
+                id: 'shestov',
+                name: 'לב שסטוב',
+                subtitle: 'אקזיסטנציאליזם – אתונה מול ירושלים',
+                reality: 'המציאות אינה כבולה להכרח לוגי; מעל התבונה ניצב האל החופשי של המקרא שעבורו הכל אפשרי.',
+                selfDesire: 'היחיד הסובל והזועק (איוב) מסרב להשלים עם אובדן ועם מוות, ודורש את הבלתי-אפשרי.',
+                sufferingLiberation: 'התבונה וההכרח של שפינוזה הם "בית סוהר לוגי" ומאובן. השחרור האמיתי הוא קפיצת האמונה המשחררת מעריצות ההיגיון.',
+                bodyWorld: 'העולם הפיזי וההיסטורי פגום וטראגי; אין להסתפק בהשלמה רציונלית עם האסון.',
+                ethicsGoal: 'מאבק על חירות מוחלטת, אמונה בנס ובגאולה אישית החורגת מחוקי הטבע.'
+            },
+            {
+                id: 'einstein',
+                name: 'אלברט איינשטיין',
+                subtitle: 'דטרמיניזם קוסמי ודת קוסמית',
+                reality: 'יקום דטרמיניסטי בעל חוקיות מתמטית נשגבת והרמונית ("אלוהים של שפינוזה").',
+                selfDesire: 'תחושת ה"אני" הנפרד היא מעין אשליה אופטית של התודעה; הבחירה החופשית המוחלטת היא אשליה.',
+                sufferingLiberation: 'השחרור מן ה"אני" המצומצם מושג באמצעות השתאות מדעית ואסתטית מול הסדר הקוסמי (דת קוסמית).',
+                bodyWorld: 'אחדות החומר, האנרגיה, המרחב והזמן במסגרת חוקי הפיזיקה האוניברסליים.',
+                ethicsGoal: 'חתירה לאמת מדעית, חמלה אנושית ושלום עולמי מתוך התפעמות מהרמוניית הטבע.'
+            }
+        ];
+
+        // 4. APPLICATION STATE
+        let currentView = 'home';
+        let selectedThinkers = ['spinoza', 'theravada', 'zen', 'yoga'];
+
+        // 5. NAVIGATION LOGIC
+        function switchView(viewName) {
+            currentView = viewName;
+            
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            
+            // Show active section
+            const activeSection = document.getElementById(`view-${viewName}`);
+            if (activeSection) {
+                activeSection.classList.remove('hidden');
+            }
+
+            // Update nav button styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active', 'text-burgundy');
+                btn.classList.add('text-stone-700');
+            });
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-stone-700');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 6. PRESET FILTER FROM HOME READING PATHS
+        function applyPresetFilter({ theme = 'all', source = 'all', level = 'all' }) {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-theme').value = theme;
+            document.getElementById('filter-source').value = source;
+            document.getElementById('filter-level').value = level;
+            switchView('archive');
+            filterArticles();
+        }
+
+        // 7. ARCHIVE FILTERING & RENDERING
+        function filterArticles() {
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const themeFilter = document.getElementById('filter-theme').value;
+            const sourceFilter = document.getElementById('filter-source').value;
+            const levelFilter = document.getElementById('filter-level').value;
+            const sortBy = document.getElementById('sort-select').value;
+
+            let filtered = articlesData.filter(article => {
+                const matchesTheme = themeFilter === 'all' || article.theme === themeFilter;
+                const matchesSource = sourceFilter === 'all' || article.source === sourceFilter;
+                const matchesLevel = levelFilter === 'all' || article.level === levelFilter;
+                
+                // Search across title, subtitle, summary, analysis, and linked glossary terms
+                const linkedGlossaryText = article.glossaryIds
+                    .map(id => {
+                        const t = glossaryTerms.find(g => g.id === id);
+                        return t ? `${t.hebrew} ${t.latin}` : '';
+                    })
+                    .join(' ')
+                    .toLowerCase();
+
+                const searchableBlob = `${article.title} ${article.subtitle} ${article.executiveSummary} ${article.detailedAnalysis} ${linkedGlossaryText}`.toLowerCase();
+                const matchesSearch = !searchQuery || searchableBlob.includes(searchQuery);
+
+                return matchesTheme && matchesSource && matchesLevel && matchesSearch;
+            });
+
+            // Sorting
+            const levelWeight = { 'intro': 1, 'deep': 2, 'comparative': 3 };
+            if (sortBy === 'canonical') {
+                filtered.sort((a, b) => a.canonicalOrder - b.canonicalOrder);
+            } else if (sortBy === 'level') {
+                filtered.sort((a, b) => levelWeight[a.level] - levelWeight[b.level]);
+            } else if (sortBy === 'alpha') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title, 'he'));
+            }
+
+            renderArticles(filtered);
+            updateFilterChips(searchQuery, themeFilter, sourceFilter, levelFilter);
+        }
+
+        function updateFilterChips(search, theme, source, level) {
+            const bar = document.getElementById('active-filters-bar');
+            const chipsContainer = document.getElementById('filter-chips');
+            chipsContainer.innerHTML = '';
+
+            const chips = [];
+            if (search) chips.push({ label: `חיפוש: "${search}"`, clear: () => { document.getElementById('search-input').value = ''; filterArticles(); } });
+            if (theme !== 'all') {
+                const text = document.getElementById('filter-theme').selectedOptions[0].text;
+                chips.push({ label: `תחום: ${text}`, clear: () => { document.getElementById('filter-theme').value = 'all'; filterArticles(); } });
+            }
+            if (source !== 'all') {
+                const text = document.getElementById('filter-source').selectedOptions[0].text;
+                chips.push({ label: `מקור: ${text}`, clear: () => { document.getElementById('filter-source').value = 'all'; filterArticles(); } });
+            }
+            if (level !== 'all') {
+                const text = document.getElementById('filter-level').selectedOptions[0].text;
+                chips.push({ label: `רמה: ${text}`, clear: () => { document.getElementById('filter-level').value = 'all'; filterArticles(); } });
+            }
+
+            if (chips.length > 0) {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+                chips.forEach(chip => {
+                    const span = document.createElement('span');
+                    span.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warmMuted border border-warmBorder text-xs font-medium text-ink';
+                    span.innerHTML = `${chip.label} <button class="text-burgundy font-bold hover:text-ink">✕</button>`;
+                    span.querySelector('button').onclick = chip.clear;
+                    chipsContainer.appendChild(span);
+                });
+            } else {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-theme').value = 'all';
+            document.getElementById('filter-source').value = 'all';
+            document.getElementById('filter-level').value = 'all';
+            document.getElementById('sort-select').value = 'canonical';
+            filterArticles();
+        }
+
+        function renderArticles(list) {
+            const grid = document.getElementById('articles-grid');
+            const empty = document.getElementById('articles-empty');
+            document.getElementById('results-count').textContent = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = list.map(art => {
+                const levelColors = {
+                    'intro': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    'deep': 'bg-amber-50 text-burgundy border-amber-200',
+                    'comparative': 'bg-teal-50 text-slateTeal border-teal-200'
+                };
+
+                const termBadges = art.glossaryIds.slice(0, 3).map(tid => {
+                    const term = glossaryTerms.find(g => g.id === tid);
+                    return term ? `<button onclick="event.stopPropagation(); openGlossaryDrawer('${term.id}')" class="text-xs px-2.5 py-0.5 rounded-md bg-parchment border border-warmBorder text-stone-700 hover:border-burgundy hover:text-burgundy transition">${term.hebrew}</button>` : '';
+                }).join('');
+
+                return `
+                    <article onclick="openArticleModal('${art.id}')" class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-burgundy/40 transition cursor-pointer flex flex-col justify-between group">
+                        <div class="space-y-3">
+                            <!-- 3 Axes Tags -->
+                            <div class="flex flex-wrap gap-1.5 text-xs font-medium">
+                                <span class="px-2.5 py-1 rounded-lg bg-warmMuted text-ink">${art.themeLabel}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${art.sourceLabel}</span>
+                                <span class="px-2.5 py-1 rounded-lg border ${levelColors[art.level]}">${art.levelLabel}</span>
+                            </div>
+
+                            <!-- Title -->
+                            <h2 class="text-2xl font-bold text-ink group-hover:text-burgundy transition leading-snug pt-1">
+                                ${art.title}
+                            </h2>
+                            <p class="text-xs font-medium text-stone-500">${art.subtitle}</p>
+
+                            <!-- Executive Summary -->
+                            <p class="text-sm text-stone-700 leading-relaxed line-clamp-3 pt-1">
+                                ${art.executiveSummary}
+                            </p>
+                        </div>
+
+                        <div class="pt-5 mt-5 border-t border-warmBorder/70 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5 items-center">
+                                <span class="text-[11px] text-stone-400">מושגים:</span>
+                                ${termBadges}
+                            </div>
+                            <span class="text-sm font-semibold text-burgundy group-hover:-translate-x-1 transition-transform whitespace-nowrap">
+                                קריאה מלאה ←
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 8. ARTICLE READER MODAL
+        function openArticleModal(articleId) {
+            const art = articlesData.find(a => a.id === articleId);
+            if (!art) return;
+
+            const modal = document.getElementById('article-modal');
+            const content = document.getElementById('article-modal-content');
+
+            const linkedTermsHtml = art.glossaryIds.map(tid => {
+                const term = glossaryTerms.find(g => g.id === tid);
+                if (!term) return '';
+                return `
+                    <button onclick="openGlossaryDrawer('${term.id}')" class="px-3 py-1.5 rounded-xl bg-parchment border border-warmBorder hover:border-burgundy text-right transition flex items-center gap-2">
+                        <span class="font-bold text-burgundy text-sm">${term.hebrew}</span>
+                        <span dir="ltr" class="text-xs text-stone-500 italic">(${term.latin})</span>
+                    </button>
+                `;
+            }).join('');
+
+            content.innerHTML = `
+                <!-- Header Metadata -->
+                <div class="space-y-3 border-b border-warmBorder pb-6">
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                        <span class="px-3 py-1 rounded-lg bg-warmMuted text-burgundy">${art.themeLabel}</span>
+                        <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-800">${art.sourceLabel}</span>
+                        <span class="px-3 py-1 rounded-lg bg-blue-50 text-academicBlue">${art.levelLabel}</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-bold text-ink leading-tight">${art.title}</h1>
+                    <p class="text-base text-stone-600">${art.subtitle}</p>
+                </div>
+
+                <!-- 1. Executive Summary -->
+                <div class="bg-parchment border-r-4 border-burgundy p-5 rounded-l-xl space-y-1.5">
+                    <h3 class="text-lg font-bold text-burgundy">תקציר מנהלים</h3>
+                    <p class="text-stone-800 text-base leading-relaxed">${art.executiveSummary}</p>
+                </div>
+
+                <!-- 2. 3 Core Insights -->
+                <div class="space-y-3">
+                    <h3 class="text-2xl font-bold text-ink">שלוש תובנות ליבה</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${art.coreInsights.map((insight, idx) => `
+                            <div class="bg-white border border-warmBorder rounded-xl p-4 shadow-xs space-y-2">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-burgundy text-white font-hadassah-title font-bold text-sm">
+                                    ${idx + 1}
+                                </span>
+                                <p class="text-sm text-stone-700 leading-relaxed">${insight}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. Detailed Philosophical Analysis -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-2xl font-bold text-ink">ניתוח פילוסופי מפורט</h3>
+                        <span class="text-xs text-stone-500">לחץ על מושג מודגש לפתיחת כרטיסיית מילון</span>
+                    </div>
+                    <div class="space-y-4 text-base text-stone-800 leading-8">
+                        ${art.detailedAnalysis}
+                    </div>
+                </div>
+
+                <!-- 4. Illustrative Example -->
+                <div class="bg-teal-50/60 border border-teal-200/80 rounded-2xl p-5 space-y-2">
+                    <h4 class="text-lg font-bold text-slateTeal">דוגמה ממחישה ויישום מושגי</h4>
+                    <p class="text-sm sm:text-base text-stone-800 leading-relaxed">${art.example}</p>
+                </div>
+
+                <!-- 5. Cross-Linked Glossary Terms in this Article -->
+                <div class="pt-4 border-t border-warmBorder space-y-3">
+                    <h4 class="text-sm font-bold text-stone-600">מושגי מפתח המנותחים ביחידה זו (לחץ לעיון ולהצלבה):</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${linkedTermsHtml}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('article-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 9. GLOSSARY INDEX & DRAWER
+        function renderGlossary() {
+            const query = document.getElementById('glossary-search').value.trim().toLowerCase();
+            const grid = document.getElementById('glossary-grid');
+
+            const sorted = [...glossaryTerms]
+                .filter(t => !query || `${t.hebrew} ${t.latin} ${t.definition}`.toLowerCase().includes(query))
+                .sort((a, b) => a.hebrew.localeCompare(b.hebrew, 'he'));
+
+            grid.innerHTML = sorted.map(term => {
+                const relatedCount = articlesData.filter(a => a.glossaryIds.includes(term.id)).length;
+                return `
+                    <div onclick="openGlossaryDrawer('${term.id}')" class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm hover:border-burgundy/50 hover:shadow-md transition cursor-pointer flex flex-col justify-between group">
+                        <div class="space-y-2">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h3 class="text-xl font-bold text-ink group-hover:text-burgundy transition">${term.hebrew}</h3>
+                                <span dir="ltr" class="text-xs font-serif italic text-stone-500">${term.latin}</span>
+                            </div>
+                            <p class="text-sm text-stone-700 leading-relaxed line-clamp-3">${term.definition}</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-warmBorder/60 flex items-center justify-between text-xs">
+                            <span class="text-stone-500">${term.ethicsRef}</span>
+                            <span class="font-semibold text-burgundy">${relatedCount} מאמרים קשורים ←</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openGlossaryDrawer(termId) {
+            const term = glossaryTerms.find(g => g.id === termId);
+            if (!term) return;
+
+            const relatedArticles = articlesData.filter(a => a.glossaryIds.includes(term.id));
+            const drawer = document.getElementById('glossary-drawer');
+            const content = document.getElementById('glossary-drawer-content');
+
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="px-3 py-1 rounded-full bg-burgundy/10 text-burgundy text-xs font-bold">כרטיסיית מושג · Lexicon</span>
+                        <button onclick="closeGlossaryDrawer()" class="w-8 h-8 rounded-full bg-white border border-warmBorder text-ink hover:bg-burgundy hover:text-white transition">✕</button>
+                    </div>
+
+                    <div class="border-b border-warmBorder pb-4">
+                        <h2 class="text-3xl font-bold text-ink">${term.hebrew}</h2>
+                        <div dir="ltr" class="text-lg font-serif italic text-burgundy mt-1">${term.latin}</div>
+                        <div class="text-xs text-stone-500 mt-2">מקור מרכזי: ${term.ethicsRef}</div>
+                    </div>
+
+                    <div class="bg-white border border-warmBorder rounded-xl p-4 space-y-2">
+                        <h4 class="text-sm font-bold text-ink">הגדרה פילוסופית</h4>
+                        <p class="text-sm text-stone-800 leading-relaxed">${term.definition}</p>
+                    </div>
+
+                    <div class="bg-white border border-warmBorder rounded-xl p-4 space-y-2">
+                        <h4 class="text-sm font-bold text-slateTeal">משמעות מערכתית בשיטת שפינוזה</h4>
+                        <p class="text-sm text-stone-800 leading-relaxed">${term.significance}</p>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <h4 class="text-sm font-bold text-ink">מאמרים בארכיון שבהם המושג מנותח (${relatedArticles.length}):</h4>
+                        <div class="space-y-2">
+                            ${relatedArticles.map(art => `
+                                <button onclick="closeGlossaryDrawer(); openArticleModal('${art.id}')" class="w-full text-right p-3 rounded-xl bg-white border border-warmBorder hover:border-burgundy transition block group">
+                                    <div class="text-xs text-stone-500">${art.themeLabel}</div>
+                                    <div class="text-sm font-bold text-ink group-hover:text-burgundy">${art.title} ←</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            drawer.classList.remove('hidden');
+        }
+
+        function closeGlossaryDrawer(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('glossary-drawer').classList.add('hidden');
+        }
+
+        // 10. COMPARATIVE MATRIX LOGIC
+        function setCompareSelection(ids) {
+            selectedThinkers = ids;
+            renderComparisonMatrix();
+        }
+
+        function toggleThinker(id) {
+            if (selectedThinkers.includes(id)) {
+                if (selectedThinkers.length <= 2) return; // Keep at least 2 for comparison
+                selectedThinkers = selectedThinkers.filter(item => item !== id);
+            } else {
+                if (selectedThinkers.length >= 4) {
+                    selectedThinkers.shift(); // Keep max 4 columns for clean readability
+                }
+                selectedThinkers.push(id);
+            }
+            renderComparisonMatrix();
+        }
+
+        function renderComparisonMatrix() {
+            const pillsContainer = document.getElementById('thinker-pills');
+            pillsContainer.innerHTML = thinkersData.map(t => {
+                const isSelected = selectedThinkers.includes(t.id);
+                return `
+                    <button onclick="toggleThinker('${t.id}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition ${isSelected ? 'bg-ink text-white border-ink shadow-xs' : 'bg-parchment text-stone-700 border-warmBorder hover:border-ink'}">
+                        ${isSelected ? '✓ ' : '+ '}${t.name}
+                    </button>
+                `;
+            }).join('');
+
+            const activeList = selectedThinkers.map(id => thinkersData.find(t => t.id === id)).filter(Boolean);
+            const table = document.getElementById('comparison-table');
+
+            const rows = [
+                { key: 'reality', label: 'תפיסת המציאות והמוחלט' },
+                { key: 'selfDesire', label: 'מעמד ה"אני" והתשוקה' },
+                { key: 'sufferingLiberation', label: 'מקור הסבל ודרך השחרור' },
+                { key: 'bodyWorld', label: 'יחס לגוף ולעולם החומרי' },
+                { key: 'ethicsGoal', label: 'תכלית האתיקה והחיים הטובים' }
+            ];
+
+            table.innerHTML = `
+                <thead>
+                    <tr class="bg-warmMuted border-b border-warmBorder">
+                        <th class="p-4 text-right font-hadassah-title text-lg font-bold text-ink w-48 border-l border-warmBorder">ממד ההשוואה</th>
+                        ${activeList.map(t => `
+                            <th class="p-4 text-right border-l border-warmBorder last:border-l-0">
+                                <div class="font-hadassah-title text-xl font-bold ${t.id === 'spinoza' ? 'text-burgundy' : 'text-ink'}">${t.name}</div>
+                                <div class="text-xs font-normal text-stone-600 mt-0.5">${t.subtitle}</div>
+                            </th>
+                        `).join('')}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-warmBorder">
+                    ${rows.map(row => `
+                        <tr class="hover:bg-parchment/50 transition">
+                            <td class="p-4 font-bold text-sm text-burgundy bg-parchment/60 border-l border-warmBorder align-top">
+                                ${row.label}
+                            </td>
+                            ${activeList.map(t => `
+                                <td class="p-4 text-sm text-stone-800 leading-relaxed border-l border-warmBorder last:border-l-0 align-top ${t.id === 'spinoza' ? 'bg-burgundy/[0.02]' : ''}">
+                                    ${t[row.key]}
+                                </td>
+                            `).join('')}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+        }
+
+        // Keyboard Escape handling for Modals/Drawers
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeGlossaryDrawer();
+                closeArticleModal();
+            }
+        });
+
+        // Initial Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            filterArticles();
+            renderGlossary();
+            renderComparisonMatrix();
+        });
+    </script>
+</body>
+</html>
