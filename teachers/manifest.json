@@ -221,7 +221,11 @@
    "link": "teachers/johann-wolfgang-von-goethe/index.html",
    "link_en": "teachers/johann-wolfgang-von-goethe/index.en.html",
    "files": {
-    "pdf": [],
+    "pdf": [
+     "teachers/johann-wolfgang-von-goethe/דמיון וטבע – יוהאן וולפגנג פון גתה והומבולדט.pdf",
+     "teachers/johann-wolfgang-von-goethe/המודרניזם של גתה.pdf",
+     "teachers/johann-wolfgang-von-goethe/הקשרים בין גתה והגותו לבין הפילוסופיה של ברוך שפינוזה.pdf"
+    ],
     "audio": [],
     "html": [
      "teachers/johann-wolfgang-von-goethe/גתה__משורר,_מדען,_פילוסוף_-_סדרת_שיעורים_ומרחב_הגות.html"

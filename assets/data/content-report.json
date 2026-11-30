@@ -1,9 +1,25 @@
 {
- "updated": "2026-11-30T10:13:41+00:00",
+ "updated": "2026-11-30T10:38:37+00:00",
  "ok": true,
  "errors": [],
  "warnings": [],
- "done": [],
+ "done": [
+  {
+   "level": "ok",
+   "he": "הקובץ דמיון וטבע – יוהאן וולפגנג פון גתה והומבולדט.docx הומר ל-PDF",
+   "path": "teachers/johann-wolfgang-von-goethe/דמיון וטבע – יוהאן וולפגנג פון גתה והומבולדט.pdf"
+  },
+  {
+   "level": "ok",
+   "he": "הקובץ המודרניזם של גתה.docx הומר ל-PDF",
+   "path": "teachers/johann-wolfgang-von-goethe/המודרניזם של גתה.pdf"
+  },
+  {
+   "level": "ok",
+   "he": "הקובץ הקשרים בין גתה והגותו לבין הפילוסופיה של ברוך שפינוזה.docx הומר ל-PDF",
+   "path": "teachers/johann-wolfgang-von-goethe/הקשרים בין גתה והגותו לבין הפילוסופיה של ברוך שפינוזה.pdf"
+  }
+ ],
  "known_corrupt": [
   "travel/india/pictures/Animals/Birds/@Paleolim-Creatures-010.jpg",
   "travel/india/pictures/Animals/Birds/Benaulim-031.jpg",
