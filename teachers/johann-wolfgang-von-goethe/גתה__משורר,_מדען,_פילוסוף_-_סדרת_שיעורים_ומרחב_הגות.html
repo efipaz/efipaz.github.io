@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sonnet">
+  <title>גתה: משורר, מדען, פילוסוף — סדרת עיון אינטראקטיבית</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Frank+Ruhl+Libre:wght@400;500;700&family=Noto+Serif+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sonnet style tokens */
+      --background: #f5efe0;
+      --surface-container-low: #f8f3e7;
+      --surface-container: #ece3cf;
+      --surface-container-high: #e4d8bf;
+
+      --on-surface: #1f1a17;
+      --on-surface-variant: #4a3f38;
+
+      --outline: #a8843f;
+      --outline-variant: #d8c7a3;
+
+      --primary: #6b1424;
+      --on-primary: #f5efe0;
+      --primary-container: #efe0dc;
+      --on-primary-container: #4a0d18;
+      --secondary: #2f4a3a;
+      --tertiary: #a8843f;
+      --error: #9b2c1f;
+      --on-error: #f5efe0;
+
+      --data-1: #6b1424;
+      --data-2: #2f4a3a;
+      --data-3: #a8843f;
+      --data-4: #3d5a73;
+      --data-context: #b9ad9c;
+
+      /* Goethe Color Wheel pigment tokens (muted literary mineral palette) */
+      --wheel-yellow: #d9a426;
+      --wheel-orange: #c25e23;
+      --wheel-red: #8c1d2e;
+      --wheel-purple: #5b2e5e;
+      --wheel-blue: #2b4e72;
+      --wheel-green: #2f5c43;
+
+      --font-headline: 'Frank Ruhl Libre', 'Cormorant Garamond', serif;
+      --font-body: 'Noto Serif Hebrew', 'Crimson Pro', serif;
+      --font-label: 'Frank Ruhl Libre', 'Cormorant Garamond', serif;
+
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 9999px;
+
+      --gilt-rule: 1px solid var(--outline);
+      --gilt-pale-rule: 1px solid var(--outline-variant);
+      --gilt-frame-inset: 5px;
+      --paper-vignette: inset 0 0 90px rgb(120 90 40 / 0.16);
+      --focus-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--focus);
+      --input-focus-shadow: 0 2px 0 0 var(--primary);
+
+      /* 2. Shared foundation tokens */
+      --positive: #2f4a3a;
+      --warning: #8f5c1a;
+      --focus: #6b1424;
+
+      /* Narrative type scale adjusted for Hebrew serif legibility */
+      --display-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.1rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.72;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      box-shadow: var(--paper-vignette);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1040px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Measure for narrative prose */
+    .prose-measure {
+      max-width: 65ch;
+      margin-inline: auto;
+      text-align: start;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0;
+      display: block;
+      margin-bottom: var(--space-sm);
+    }
+
+    .latin-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    /* Sonnet #1: Gilt double frame (used once on the opening title block) */
+    .gilt-frame {
+      border: var(--gilt-rule);
+      outline: var(--gilt-rule);
+      outline-offset: calc(-1 * var(--gilt-frame-inset));
+      padding: var(--space-2xl) var(--space-xl);
+      text-align: center;
+      background-color: var(--surface-container-low);
+    }
+
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: var(--space-md);
+      color: var(--on-surface);
+    }
+    .hero-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hero-lede {
+      max-width: 60ch;
+      margin: 0 auto var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.58;
+    }
+
+    /* Sonnet #3: Gilt hairline rules */
+    .ruled {
+      border-block: var(--gilt-rule);
+      padding-block: var(--space-lg);
+      margin-block: var(--space-lg);
+    }
+
+    .key-figures-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      text-align: center;
+    }
+
+    .key-figure-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .key-figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .key-figure-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .key-figure-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Centered navigation with middots */
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .toc-link {
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: var(--outline);
+      text-underline-offset: 4px;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-short) var(--ease-in-out), background-color var(--dur-short) var(--ease-in-out);
+    }
+
+    .toc-link:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .toc-middot {
+      color: var(--outline);
+      user-select: none;
+    }
+
+    /* Progress banner inside hero */
+    .progress-bar-wrap {
+      max-width: 440px;
+      margin: var(--space-lg) auto 0;
+      text-align: center;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .progress-track {
+      height: 6px;
+      background-color: var(--surface-container-high);
+      border: 1px solid var(--outline-variant);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Sections */
+    .lesson-section {
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 65ch;
+      margin: 0 auto var(--space-xl);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-subtitle {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Sonnet #2: Drop cap (RTL adapted) */
+    .drop-cap::first-letter {
+      float: right;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 3.4em;
+      line-height: 0.85;
+      padding: 0.08em 0 0 0.14em;
+      color: var(--primary);
+    }
+
+    /* Sonnet #4: Verse block (RTL adapted via logical properties) */
+    .verse {
+      font-family: var(--font-headline);
+      font-size: 1.2em;
+      line-height: 1.65;
+      color: var(--secondary);
+      border-inline-start: var(--gilt-rule);
+      padding-inline-start: var(--space-lg);
+      margin: var(--space-xl) auto;
+      max-width: 52ch;
+    }
+
+    .verse-source {
+      display: block;
+      margin-top: var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+    }
+
+    .bilingual-verse {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      max-width: 68ch;
+      margin: var(--space-xl) auto;
+      border-block: var(--gilt-pale-rule);
+      padding-block: var(--space-lg);
+    }
+
+    .bilingual-col-ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.22em;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      border-inline-end: var(--gilt-pale-rule);
+      padding-inline-end: var(--space-md);
+    }
+
+    .bilingual-col-rtl {
+      font-family: var(--font-headline);
+      font-size: 1.15em;
+      line-height: 1.65;
+      color: var(--secondary);
+    }
+
+    /* Tags & badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded-full);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background-color: transparent;
+    }
+
+    .tag-completed {
+      border-color: var(--positive);
+      background-color: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    /* Learning Objectives strip */
+    .objectives-box {
+      max-width: 65ch;
+      margin: 0 auto var(--space-xl);
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container-low);
+      border-inline-start: 3px solid var(--primary);
+      border-block: 1px solid var(--outline-variant);
+    }
+
+    .objectives-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .objectives-list {
+      margin: 0;
+      padding-inline-start: var(--space-lg);
+      color: var(--on-surface-variant);
+    }
+    .objectives-list li + li {
+      margin-top: var(--space-xs);
+    }
+
+    /* Buttons (Sonnet rules: square corners, oxblood fill / outline) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      background-color: transparent;
+      color: var(--primary);
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn:active:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn-active, .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-active:hover:not(:disabled), .tab-btn[aria-selected="true"]:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Interactive Stage Panels (rare parchment container) */
+    .interactive-panel {
+      max-width: 860px;
+      margin: var(--space-xl) auto;
+      padding: var(--space-xl);
+      background-color: var(--surface-container-low);
+      border: var(--gilt-rule);
+    }
+
+    .panel-header {
+      text-align: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .panel-title {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+
+    .panel-desc {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      margin: 0;
+    }
+
+    .stage-display {
+      padding: var(--space-lg);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      min-height: 160px;
+    }
+
+    .stage-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Insights grid */
+    .insights-block {
+      max-width: 780px;
+      margin: var(--space-xl) auto;
+      border-block: var(--gilt-rule);
+      padding-block: var(--space-lg);
+    }
+
+    .insights-heading {
+      text-align: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-md);
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .insight-item {
+      padding-inline-start: var(--space-md);
+      border-inline-start: 1px solid var(--outline-variant);
+    }
+
+    .insight-item h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+
+    .insight-item p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+    }
+
+    /* Discussion & Personal Seminar Notebook */
+    .seminar-box {
+      max-width: 65ch;
+      margin: var(--space-xl) auto 0;
+      padding: var(--space-lg);
+      background-color: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .seminar-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .question-list {
+      margin: 0 0 var(--space-lg);
+      padding-inline-start: var(--space-lg);
+    }
+
+    .question-list li {
+      margin-bottom: var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .hint-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--outline);
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .hint-drawer {
+      margin-bottom: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-inline-start: 2px solid var(--secondary);
+      color: var(--on-surface-variant);
+      font-size: 0.96rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .input-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .sonnet-textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: none;
+      border-bottom: 1px solid var(--on-surface-variant);
+      resize: vertical;
+      line-height: 1.6;
+      transition: border-color var(--dur-short) var(--ease-in-out), box-shadow var(--dur-short) var(--ease-in-out);
+    }
+
+    .sonnet-textarea:focus {
+      outline: none;
+      border-bottom-color: var(--primary);
+      box-shadow: var(--input-focus-shadow);
+    }
+
+    .seminar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .save-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.4em;
+    }
+
+    /* Tables (Sonnet: no vertical lines, gold hairlines under header and rows) */
+    .sonnet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-block: var(--space-lg);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .sonnet-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      text-align: start;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--gilt-rule);
+    }
+
+    .sonnet-table td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    .sonnet-table tr:last-child td {
+      border-bottom: var(--gilt-rule);
+    }
+
+    /* Interactive Color Wheel & Morphology Lab */
+    .science-lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .wheel-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 280px;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+    }
+
+    .wheel-wedge {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-in-out), transform var(--dur-short) var(--ease-out);
+      transform-origin: 150px 150px;
+    }
+
+    .wheel-wedge:hover {
+      opacity: 0.9;
+    }
+
+    .wheel-wedge.selected-wedge {
+      stroke: var(--on-surface);
+      stroke-width: 3;
+    }
+
+    .botany-svg {
+      width: 100%;
+      max-width: 260px;
+      height: 220px;
+      display: block;
+      margin-inline: auto;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .sonnet-range {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* Glossary grid */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .glossary-card {
+      padding-block: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .glossary-term {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .glossary-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .glossary-def {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Scroll reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container queries for interactive cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 560px) {
+      .stage-grid-2, .science-lab-grid, .bilingual-verse {
+        grid-template-columns: 1fr;
+      }
+      .bilingual-col-ltr {
+        border-inline-end: none;
+        padding-inline-end: 0;
+        border-bottom: var(--gilt-pale-rule);
+        padding-bottom: var(--space-md);
+      }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .gilt-frame {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .key-figures-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+      .stage-grid-2, .science-lab-grid, .bilingual-verse {
+        grid-template-columns: 1fr;
+      }
+      .interactive-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .hidden-el { display: none; }
+
+    .inline-msg {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+  </style>
+</head>
+<body>
+<div class="page-shell">
+  <div class="page-grid">
+
+    <!-- OPENING GILT-FRAMED HERO (Exactly one per page) -->
+    <header class="gilt-frame">
+      <span class="kicker">סדרת הרצאות ועיון פילוסופי · מרכז שפינוזה, מכון ון ליר</span>
+      <h1 class="hero-title">גתה: <em>משורר, מדען, פילוסוף</em></h1>
+      <p class="hero-lede">
+        יוהאן וולפגנג פון גתה (1749–1832) לא כתב מסכתות שיטתיות כקאנט או כהגל; הגותו נרקמת מתוך פואטיקה,
+        התבוננות חיה בטבע ועיצוב עצמי מתמיד. מהדורה אינטראקטיבית זו פורשת את חמשת צירי הסדרה — מן המרד הפרומתאי
+        ועד המדע האלטרנטיבי — ומזמינה לקריאה ביקורתית, דיון ותיעוד אישי.
+      </p>
+
+      <div class="ruled">
+        <div class="key-figures-row">
+          <div class="key-figure-item">
+            <span class="key-figure-label">ציר היצירה המרכזי</span>
+            <span class="key-figure-value">60 שנה</span>
+            <span class="key-figure-caption">חיבור <bdi dir="ltr">Faust</bdi> (<bdi dir="ltr">1772–1832</bdi>) כ״סיכום הסיכומים״</span>
+          </div>
+          <div class="key-figure-item">
+            <span class="key-figure-label">תבנית הסדרה</span>
+            <span class="key-figure-value">5 שיעורים</span>
+            <span class="key-figure-caption">שירה, פרוזה, מזרח, דרמה ומדע</span>
+          </div>
+          <div class="key-figure-item">
+            <span class="key-figure-label">אופקי ההשוואה</span>
+            <span class="key-figure-value">1810 / 1819</span>
+            <span class="key-figure-caption">תורת הצבעים והדיוואן המערב־מזרחי</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="toc-nav" aria-label="תוכן עניינים">
+        <a class="toc-link" href="#prologue">פתיחה: גתה כהוגה</a>
+        <span class="toc-middot" aria-hidden="true">·</span>
+        <a class="toc-link" href="#lesson-1">א׳ פרומתאוס ונפוליאון</a>
+        <span class="toc-middot" aria-hidden="true">·</span>
+        <a class="toc-link" href="#lesson-2">ב׳ וילהלם מייסטר</a>
+        <span class="toc-middot" aria-hidden="true">·</span>
+        <a class="toc-link" href="#lesson-3">ג׳ הדיוואן וחאפז</a>
+        <span class="toc-middot" aria-hidden="true">·</span>
+        <a class="toc-link" href="#lesson-4">ד׳ פאוסט והשכל</a>
+        <span class="toc-middot" aria-hidden="true">·</span>
+        <a class="toc-link" href="#lesson-5">ה׳ המדע הגתהיאני</a>
+        <span class="toc-middot" aria-hidden="true">·</span>
+        <a class="toc-link" href="#glossary">מילון ומחברת</a>
+      </nav>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-meta">
+          <span>התקדמות בסדרת השיעורים</span>
+          <span id="progress-label">0 מתוך 5 שיעורים הושלמו</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="5" id="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROLOGUE -->
+    <section id="prologue" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">מבוא · מסגרת מרכז שפינוזה</span>
+        <h2 class="section-title">לא מערכת פילוסופית סגורה, אלא אישיות החושבת באמצעות דימויים</h2>
+        <p class="section-subtitle">מדוע לצרף משורר ומחזאי לשורת הפילוסופים — משפינוזה וקאנט ועד הגל ומארקס?</p>
+      </div>
+
+      <div class="prose-measure">
+        <p class="drop-cap">
+          במבט ראשון, גתה אינו מתיישב בקלות על מדף הפילוסופים השיטתיים. בניגוד לקאנט, ששרטט את גבולות התבונה הטהורה בטיעון קפדני, או להגל, שביקש להקיף את תנועת הרוח בשיטה לוגית כוללת, גתה נמנע מהגות שיטתית פורמלית. אולם כפי שמציינים עורכי הסדרה ד״ר דרור ינון וד״ר פיני איפרגן, אצל גתה אי־אפשר להפריד בין הטיעון הפילוסופי לבין האופן שבו הוא מספר את חייו ועובד עם דימויים אמנותיים וסימבוליים. החיים עצמם — יומניו, מכתביו, יצירותיו והתנסויותיו המדעיות — נעשים זירה פילוסופית המבקשת לעצב עמדה אוניברסלית מתוך האישיות החד־פעמית.
+        </p>
+        <p>
+          דמותו של גתה הפכה גם לאבן בוחן בהיסטוריה של התרבות היהודית המודרנית. חוקרי <bdi dir="ltr">Wissenschaft des Judentums</bdi> במאה התשע־עשרה ראו בגתה ובשילר מגלמי אידיאל ה־<bdi dir="ltr">Bildung</bdi> והקוסמופוליטיות — אף על פי שכתביו של גתה הכילו לעיתים עמדות מסויגות ואמביוולנטיות כלפי היהודים. דוד שמואל לוצאטו (שד״ל) הזהיר כי מלומדים יהודים מכבדים את גתה ושילר יותר מן הנביאים והתנאים; ומנגד, מאיר לטריס יצר עיבוד עברי מרתק ל<em>פאוסט</em> בשם <em>בן אבויה</em> (בהשראת התנא שסטה מן הדרך — אלישע בן אבויה, "אחר"), והפך את הדילמה הפאוסטיאנית למדרש יהודי־אוניברסלי.
+        </p>
+      </div>
+
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">שלוש הדמויות המלוות את מסעו של גתה</h3>
+          <p class="panel-desc">בחרו אחת משלוש הדמויות המרכזיות שליוו את תודעתו של גתה מראשית דרכו ועד סוף חייו</p>
+        </div>
+        <div class="btn-row" role="tablist" aria-label="שלוש הדמויות שליוו את גתה">
+          <button type="button" class="btn tab-btn" id="triad-btn-prom" role="tab" aria-selected="true" onclick="selectTriad('prometheus')">פרומתאוס — המרד והבריאה</button>
+          <button type="button" class="btn tab-btn" id="triad-btn-faust" role="tab" aria-selected="false" onclick="selectTriad('faust')">פאוסט — הידע והגאולה</button>
+          <button type="button" class="btn tab-btn" id="triad-btn-nap" role="tab" aria-selected="false" onclick="selectTriad('napoleon')">נפוליאון — הכוח והדימוני</button>
+        </div>
+        <div class="stage-display" id="triad-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- LESSON 1 -->
+    <section id="lesson-1" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">שיעור א׳ · בעקבות הרצאת ד״ר פיני איפרגן</span>
+        <h2 class="section-title">פרומתאוס ונפוליאון: מן המרד באל אל גבולות הכוח הדימוני</h2>
+        <p class="section-subtitle">איך התהפכה הזדהותו הרומנטית של גתה עם הטיטאן המורד לכדי פכחון מול הכוח ההיסטורי?</p>
+      </div>
+
+      <div class="objectives-box">
+        <div class="objectives-title">מטרות למידה</div>
+        <ul class="objectives-list">
+          <li>להבחין בין תפיסת האני הסובייקטיבי־הרומנטי בשיר <em>פרומתאוס</em> לבין גילויו המפוכח במחזה המאוחר <em>פנדורה</em>.</li>
+          <li>להבין את משמעות המפגש ההיסטורי בארפורט (1808) בין גתה לנפוליאון ואת ההקבלה שראה גתה בין נפוליאון לפרומתאוס.</li>
+          <li>לפענח את קטגוריית <strong>הדימוני</strong> (<bdi dir="ltr">Das Dämonische</bdi>) ככוח החורג מן התבונה והמוסר, ולהבדילו ממפיסטופלס.</li>
+        </ul>
+      </div>
+
+      <div class="prose-measure">
+        <p class="drop-cap">
+          בשנת 1773, בהיותו בן עשרים וארבע ובשיא תנועת "הסער והפרץ" (<bdi dir="ltr">Sturm und Drang</bdi>), חיבר גתה את השיר <em>פרומתאוס</em> (שפורסם רק ב־1789, על רקע המהפכה הצרפתית). השיר מתריס באופן חסר תקדים נגד זאוס והאלים, המתוארים כטפילים הניזונים מנדבות ילדים וקבצנים. מולם מתייצב הטיטאן כסובייקט חילוני ואוטונומי המכונן את עצמו באמצעות מעשה הדיבור: בבית האחרון עובר השיר ללשון עתיד, כשהאני היוצר מכריז כי יברא בני אדם בדמותו — יצורים היודעים לסבול וליהנות, ובעיקר לומר "לא!" ליושב במרום.
+        </p>
+        <p>
+          ואולם הפרויקט הפרומתאי הזה נקלע למשבר עמוק עם הופעתו של נפוליאון בונפרטה בזירה האירופית. גתה ראה בנפוליאון את "פרומתאוס של הפוליטיקה": מי שמימש הלכה למעשה את חלום הערעור על הסדר הישן והפצת אורות הנאורות — ואף ספג עונש מקביל בגלות סנט הלנה, בדומה לפרומתאוס הכבול להרי הקווקז. במפגש הקצר והטעון ביניהם בארפורט (1808) גילה גתה כי הקיסר קרא את <em>ייסורי ורתר הצעיר</em>, דן עמו בטרגדיות של וולטר והציע לו לכתוב את "מות הקיסר".
+        </p>
+        <p>
+          בעקבות המפגש והטלטלות ההיסטוריות חל מפנה ביקורתי אצל גתה. במחזהו <em>פנדורה</em> (1808) פרומתאוס כבר אינו משחרר האנושות, אלא הופך לשכפול טיראני של זאוס עצמו. כדי להסביר את תופעת נפוליאון, טבע גתה בספרו <em>מחיי: פיוט ומציאות</em> ובשיחותיו עם אקרמן את קטגוריית <strong>הדימוני</strong> — לא שד רשע, אלא כוח גורלי, עיוור ואדיר הפועל בעולם ללא תלות בתבונה או במוסר. "נפוליאון הוא דימוני; מפיסטופלס לא, וגם אני לא", קבע גתה. כך השלים את ההתפכחות מאשליית האני הכל־יכול: <em>"אין מורד באל אלא האל עצמו."</em>
+        </p>
+      </div>
+
+      <blockquote class="verse">
+        ״איני מכיר תחת השמש דבר עלוב מכם, האלים! [...] כלום לא חוללת הכול עד תום אתה עצמך, הלב הבוער בקדושה?״
+        <span class="verse-source">מתוך שירו של גתה <em>פרומתאוס</em> (1773), בתרגום המובא בכתביו של גדעון עפרת ובהרצאת ד״ר פיני איפרגן</span>
+      </blockquote>
+
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">ציר ההתפכחות: מן הטיטאן המורד אל גבולות הדימוני</h3>
+          <p class="panel-desc">בחרו שלב לאורך הציר הביוגרפי־פילוסופי כדי לבחון כיצד השתנה יחסו של גתה לכוח וליוצר</p>
+        </div>
+        <div class="btn-row" role="tablist" aria-label="שלבי פרומתאוס ונפוליאון">
+          <button type="button" class="btn tab-btn" id="prom-btn-0" role="tab" aria-selected="true" onclick="selectPromStage(0)">1773 · המנון פרומתאוס</button>
+          <button type="button" class="btn tab-btn" id="prom-btn-1" role="tab" aria-selected="false" onclick="selectPromStage(1)">1808 · המפגש בארפורט</button>
+          <button type="button" class="btn tab-btn" id="prom-btn-2" role="tab" aria-selected="false" onclick="selectPromStage(2)">1808–1832 · פנדורה והדימוני</button>
+        </div>
+        <div class="stage-display" id="prom-stage" aria-live="polite"></div>
+      </div>
+
+      <div class="insights-block">
+        <div class="insights-heading">תובנות פילוסופיות מרכזיות</div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>פרפורמנס של חילוניות</h4>
+            <p>השיר <em>פרומתאוס</em> אינו רק תיאור מרד מיתולוגי, אלא אקט לשוני המכונן את האדם המודרני כסובייקט עצמאי מבוסס־לב.</p>
+          </div>
+          <div class="insight-item">
+            <h4>הסכנה שבהתמכרות לכוח</h4>
+            <p>כאשר הרעיון הפרומתאי יורד ממגרש השירה אל הפוליטיקה של נפוליאון, מתגלה סכנת השכפול של העריצות שבה מרד.</p>
+          </div>
+          <div class="insight-item">
+            <h4>גבול האוטונומיה</h4>
+            <p>קטגוריית ה״דימוני״ מסמנת את צניעותו המאוחרת של גתה: הממשות פועלת מתוך כוחות על־אישיים שאין לאדם שליטה מוחלטת עליהם.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="seminar-box">
+        <div class="seminar-top">
+          <span class="kicker" style="margin:0;">דיון וכתיבה אישית · שיעור א׳</span>
+          <span class="tag" id="badge-lesson-1">טרם הושלם</span>
+        </div>
+        <ol class="question-list">
+          <li>מדוע לדעתכם קבע גתה בשיחותיו עם אקרמן כי ״נפוליאון הוא דימוני, אך מפיסטופלס לא״? מה ההבדל בין שטניות מוסרית לבין כוח טבע דימוני?</li>
+          <li>האם ניתן ליישב בין הצורך של האדם המודרני למרוד בסמכות חיצונית לבין האזהרה של גתה ב<em>פנדורה</em> מפני הפיכת המורד לעריץ חדש?</li>
+        </ol>
+        <button type="button" class="hint-toggle-btn" onclick="toggleHint('hint-1', this)">הצג כיוון למחשבה</button>
+        <div id="hint-1" class="hint-drawer hidden-el">
+          שימו לב שבעולם של גתה, מפיסטופלס הוא דמות של <em>שלילה תבונית־לעגנית</em> התלויה בסדר הקוסמי (התערבותו עם האל בפרולוג), ואילו ה״דימוני״ מתבטא בהכרח גורלי שפועל באישיות כריזמטית ובטבע — בלתי נשלט ובלתי ניתן להכרעה לוגית.
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="note-lesson-1">מחברת הסמינר שלך — הערות ותשובות לשיעור א׳</label>
+          <textarea class="sonnet-textarea" id="note-lesson-1" placeholder="רשמו כאן את הרהוריכם על פרומתאוס, נפוליאון ומושג הדימוני..." oninput="scheduleNoteSave(1)"></textarea>
+        </div>
+        <div class="seminar-actions">
+          <span class="save-status" id="status-lesson-1" aria-live="polite"></span>
+          <button type="button" class="btn btn-primary" id="complete-btn-1" onclick="toggleLessonComplete(1)">סמן שיעור א׳ כהושלם</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 2 -->
+    <section id="lesson-2" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">שיעור ב׳ · בעקבות הרצאת ד״ר קארין נויבורגר-טויטו</span>
+        <h2 class="section-title">וילהלם מייסטר ורומן החניכה: התעלות הומניסטית או אירוניה של פשרה?</h2>
+        <p class="section-subtitle">קריאה דו־מוקדית באב־הטיפוס של ה־<bdi dir="ltr">Bildungsroman</bdi> ובביקורתו הסמויה על אידיאל הסובייקט האוטונומי</p>
+      </div>
+
+      <div class="objectives-box">
+        <div class="objectives-title">מטרות למידה</div>
+        <ul class="objectives-list">
+          <li>להכיר את המודל הקלאסי של רומן החניכה (<bdi dir="ltr">Bildungsroman</bdi>) כפי שנוסח אצל קרנר ודילתיי באמצעות <em>שנות החניכות של וילהלם מייסטר</em>.</li>
+          <li>לחשוף כיצד הקריאה הביקורתית־אירונית מפרקת את סיפור ההרמוניה הבורגנית ומבליטה את כניעת היחיד לנורמה החברתית.</li>
+          <li>להבין את הקשר בין תורת <em>המטמורפוזה של הצמחים</em>, דעיכת האצולה ו״חברת המגדל״ לבין שאלת המקריות בחיי האדם.</li>
+        </ul>
+      </div>
+
+      <div class="prose-measure">
+        <p class="drop-cap">
+          במבט שמרני־קלאסי, <em>שנות החניכות של וילהלם מייסטר</em> הוא היצירה המכוננת של ה־<bdi dir="ltr">Bildungsroman</bdi> — סיפורו של בן סוחר המורד במסחר האפור, יוצא למסע של תיאטרון, תשוקה ואמנות, נפגש עם שורת נשים המייצגות שלבים מתעלים בנפשו (ממריאנה השחקנית ופילינה החושנית ועד לרוזנת, תרזה ונטליה המוסרית־אסתטית), מגלה את בנו פליקס ומתקבל אל ״חברת המגדל״ (<bdi dir="ltr">Turmgesellschaft</bdi>). חוקרי ספרות דוגמת אמיל שטייגר וגליה בנימין הדגישו כאן צמיחה אורגנית רציפה, בהשראת מחקריו הבוטניים של גתה (<em>גרעין, ניצן, פרי</em>).
+        </p>
+        <p>
+          ואולם, גתה עצמו כינה את וילהלם ״כלב עלוב״ (<bdi dir="ltr">armer Hund</bdi>). קריאה קשובה לאירוניה הדקה השזורה ביצירה חושפת תמונה מורכבת בהרבה: מחיר ההשתלבות הבורגנית של וילהלם הוא ויתור על חלום התיאטרון ומותן של הדמויות הססגוניות והחריגות — מיניון היתומה ואביה, הזקן בעל הנבל. וילהלם מתקשה לקרוא את המציאות שסביבו, תכניותיו כושלות שוב ושוב, ובסוף הרומן — במקום להתנחל בביתו — הוא שב ואורז מזוודות למסע לאיטליה.
+        </p>
+        <p>
+          יתרה מזו, היצירה חושפת מרקם פוליטי־מעמדי של דעיכת האצולה ועליית הבורגנות: אצילי חברת המגדל משנים את ייעודם הכלכלי ופונים להשקעות נדל״ן כדי לשרוד בתמורה ההיסטורית. ולבסוף, גם האירוע המשפחתי המכריע — הצלתו של פליקס מהרעלה פשוט מפני ששתה ישירות מן הבקבוק ולא מן הכוס — מלמד כי מקריות חסרת פשר, ולא תודעה מוסרית בוגרת בלבד, היא המנווטת את גורל האדם.
+        </p>
+      </div>
+
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">מתג הקריאה הכפולה ב״וילהלם מייסטר״</h3>
+          <p class="panel-desc">השוו בין הפרשנות ההרמונית של רומן החניכה לבין הקריאה האירונית־ביקורתית באותן תחנות עלילה</p>
+        </div>
+        <div class="btn-row" role="group" aria-label="בחירת עדשת קריאה">
+          <button type="button" class="btn tab-btn" id="lens-btn-classic" onclick="setMeisterLens('classic')">עדשה א׳: מסורת רומן החניכה</button>
+          <button type="button" class="btn tab-btn" id="lens-btn-ironic" onclick="setMeisterLens('ironic')">עדשה ב׳: הקריאה האירונית־ביקורתית</button>
+          <button type="button" class="btn tab-btn" id="lens-btn-both" onclick="setMeisterLens('both')">הצג השוואה זה לצד זה</button>
+        </div>
+        <div id="meister-table-wrap" aria-live="polite"></div>
+      </div>
+
+      <div class="insights-block">
+        <div class="insights-heading">תובנות פילוסופיות מרכזיות</div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>החניכה כנרטיב של פשרה</h4>
+            <p>ה־<bdi dir="ltr">Bildungsroman</bdi> אינו רק שיר הלל לצמיחה, אלא בחינה אירונית של כניעת הדמיון הפרומתאי לדרישות הסדר הבורגני.</p>
+          </div>
+          <div class="insight-item">
+            <h4>אירוניה כמכשיר פדגוגי</h4>
+            <p>ריחוקו של המספר מונע מן הקורא הזדהות עיוורת ומציב מחדש את השאלה: <bdi dir="ltr">Wie bildet man einen Menschen?</bdi> (כיצד מעצבים אדם?).</p>
+          </div>
+          <div class="insight-item">
+            <h4>מקריות מול אוטונומיה</h4>
+            <p>בניגוד ל<em>פרומתאוס</em> המוקדם, <em>וילהלם מייסטר</em> מדגים כי היחיד אינו בורא את גורלו לבדו; ההיסטוריה והמקרה מכתיבים את המסלול.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="seminar-box">
+        <div class="seminar-top">
+          <span class="kicker" style="margin:0;">דיון וכתיבה אישית · שיעור ב׳</span>
+          <span class="tag" id="badge-lesson-2">טרם הושלם</span>
+        </div>
+        <ol class="question-list">
+          <li>האם הפשרה של וילהלם מייסטר — הזנחת חלום התיאטרון לטובת אחריות אזרחית ואבהית — היא התבגרות ראויה או תבוסה של הנפש החופשית?</li>
+          <li>כיצד משרת המוטיב של ה״מקריות״ (כגון הצלתו האקראית של פליקס) את ביקורתו של גתה על תפיסת הסובייקט הכל־יכול?</li>
+        </ol>
+        <button type="button" class="hint-toggle-btn" onclick="toggleHint('hint-2', this)">הצג כיוון למחשבה</button>
+        <div id="hint-2" class="hint-drawer hidden-el">
+          השוו בין מטפורת הצמח (צמיחה הכרחית מן הזרע אל הפרי) לבין דמות שאול בן קיש שגתה מרמז אליה בסוף הספר — אדם שיצא לחפש אתונות ומצא מלוכה בלא שהבין כיצד הגיע אליה.
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="note-lesson-2">מחברת הסמינר שלך — הערות ותשובות לשיעור ב׳</label>
+          <textarea class="sonnet-textarea" id="note-lesson-2" placeholder="כתבו כאן את פרשנותכם לחניכה, לפשרה הבורגנית ולאירוניה אצל גתה..." oninput="scheduleNoteSave(2)"></textarea>
+        </div>
+        <div class="seminar-actions">
+          <span class="save-status" id="status-lesson-2" aria-live="polite"></span>
+          <button type="button" class="btn btn-primary" id="complete-btn-2" onclick="toggleLessonComplete(2)">סמן שיעור ב׳ כהושלם</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 3 -->
+    <section id="lesson-3" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">שיעור ג׳ · שירת המזרח וספרות העולם</span>
+        <h2 class="section-title">הדיוואן המערב־מזרחי ושירת חאפז: דיאלוג בין־תרבותי מעבר לגבולות אירופה</h2>
+        <p class="section-subtitle">כיצד הפך המפגש של גתה עם משורר פרסי מן המאה ה־14 למניפסט של ״ספרות עולם״ (<bdi dir="ltr">Weltliteratur</bdi>)?</p>
+      </div>
+
+      <div class="objectives-box">
+        <div class="objectives-title">מטרות למידה</div>
+        <ul class="objectives-list">
+          <li>להכיר את ההקשר התרבותי והביוגרפי של <em>הדיוואן המערב־מזרחי</em> (1819) ואת הזיווג היצירתי עם חאפז משיראז ומריאנה פון וילמר.</li>
+          <li>להבחין בין אוריינטליזם מתנשא לבין הגישה הדיאלוגית של גתה המבקשת התחדשות מוסרית ואמנותית דרך ״האחר״ המזרחי.</li>
+          <li>לקשור בין תפיסת ה־<bdi dir="ltr">Weltliteratur</bdi> של גתה לבין אידיאל התרגום והגשר הבין־תרבותי (<bdi dir="ltr">Weltverkehr</bdi>) בהגות המודרנית.</li>
+        </ul>
+      </div>
+
+      <div class="prose-measure">
+        <p class="drop-cap">
+          בגיל מבוגר, בעוד אירופה סוערת מלחמות לאומיות ונפוליאוניות, פנה גתה אל המרחב של שירה פרסית קלאסית — ובפרט אל כתביו של שמש א־דין מוחמד חאפז משיראז (המאה ה־14), בתרגומו של המזרחן הווינאי יוזף פון האמר־פורגשטל. התוצאה הייתה <em>הדיוואן המערב־מזרחי</em> (<bdi dir="ltr">West-östlicher Divan</bdi>, 1819) — אסופת שירים ומסות פרשניות שבה גתה מאמץ את המסכה הפואטית של ״חאתם״ ומנהל שיחה אינטימית עם חאפז ועם אהובתו ושותפתו לכתיבה, המשוררת מריאנה פון וילמר בדמות ״זולייכה״.
+        </p>
+        <p>
+          כאן המזרח אינו תפאורה אקזוטית או מושא שליטה קולוניאלית, אלא שותף שווה־ערך להתבוננות פילוסופית. גתה מוקסם מן הדרך שבה חאפז מחבר בין ארוס, יין ושיכרון חושים לבין געגוע מיסטי אל האלוהות וביקורת אירונית על קנאות הדת. באחד ממשפטי המפתח של הקובץ קובע גתה כי ״המזרח והמערב אינם ניתנים עוד להפרדה״ — מי שמכיר את עצמו ואת הזולת מבין כי שתי הקצוות חוסים בצל כנפיו של אותו עולם רוחני.
+        </p>
+        <p>
+          תנועה זו הניחה את היסוד למושג <strong>ספרות העולם</strong> (<bdi dir="ltr">Weltliteratur</bdi>) ולרעיון <strong>תעבורת הרוח העולמית</strong> (<bdi dir="ltr">Weltverkehr</bdi>) באמצעות תרגום. כפי שמראה החוקרת קלמנס בולוק במחקרה על תנועת <em>חוכמת ישראל</em>, רעיון זה של גתה על התרגום כמעשה של תיווך בין־תרבותי קסם במיוחד לאינטלקטואלים אירופיים ויהודיים במאה התשע־עשרה, כמו לאופולד צונץ, שראו בתרבות מנגנון של הדדיות ושפה אוניברסלית.
+        </p>
+      </div>
+
+      <blockquote class="verse">
+        ״של האל הוא המזרח! / של האל הוא המערב! / ארצות הצפון וארצות הדרום / נחות בשלווה בכפות ידיו.״
+        <span class="verse-source">מתוך <em>הדיוואן המערב־מזרחי</em> (<bdi dir="ltr">Talismane</bdi>), בתרגום חופשי למסגרת העיון</span>
+      </blockquote>
+
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">גשר שיראז–וויימאר: חקר מוטיבים בדיאלוג הבין־תרבותי</h3>
+          <p class="panel-desc">בחרו מוטיב פילוסופי־פואטי כדי לראות כיצד נארג הקול הפרסי של חאפז אל תוך הגותו של גתה</p>
+        </div>
+        <div class="btn-row" role="tablist" aria-label="מוטיבים בדיוואן המערב-מזרחי">
+          <button type="button" class="btn tab-btn" id="divan-btn-0" role="tab" aria-selected="true" onclick="selectDivanMotif(0)">אחדות המזרח והמערב</button>
+          <button type="button" class="btn tab-btn" id="divan-btn-1" role="tab" aria-selected="false" onclick="selectDivanMotif(1)">יין, חושניות ואירוניה דתית</button>
+          <button type="button" class="btn tab-btn" id="divan-btn-2" role="tab" aria-selected="false" onclick="selectDivanMotif(2)">חאתם וזולייכה (שירה משותפת)</button>
+          <button type="button" class="btn tab-btn" id="divan-btn-3" role="tab" aria-selected="false" onclick="selectDivanMotif(3)">ספרות עולם ותרגום (<bdi dir="ltr">Weltverkehr</bdi>)</button>
+        </div>
+        <div class="stage-display" id="divan-stage" aria-live="polite"></div>
+      </div>
+
+      <div class="insights-block">
+        <div class="insights-heading">תובנות פילוסופיות מרכזיות</div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>התחדשות דרך הזולת</h4>
+            <p>דיאלוג בין־תרבותי אמיתי אינו ביטול העצמי ואינו כיבוש של הזולת, אלא מפגש שבו המוכר מתגלה מחדש מבעד לראי השונה.</p>
+          </div>
+          <div class="insight-item">
+            <h4>קוסמופוליטיות כנגד לאומנות</h4>
+            <p>בעיצומו של עידן הלאומיות האירופית מציב גתה מולדת רוחנית חוצת גבולות, המוכיחה כי יצירה נעלה שייכת לכלל האנושות.</p>
+          </div>
+          <div class="insight-item">
+            <h4>כוחו המשחרר של התרגום</h4>
+            <p>התרגום הוא כלי הכרחי ב״תעבורת העולם״ (<bdi dir="ltr">Weltverkehr</bdi>), היוצר תיבות תהודה (<em>אסוננס</em>) בין מסורות נפרדות.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="seminar-box">
+        <div class="seminar-top">
+          <span class="kicker" style="margin:0;">דיון וכתיבה אישית · שיעור ג׳</span>
+          <span class="tag" id="badge-lesson-3">טרם הושלם</span>
+        </div>
+        <ol class="question-list">
+          <li>במה שונה יחסו של גתה אל חאפז ב<em>דיוואן</em> מאימוץ שטחי של ״אקזוטיקה מזרחית״? אילו תנאים נחוצים לדיאלוג בין־תרבותי פורה?</li>
+          <li>כיצד רעיון ״ספרות העולם״ (<bdi dir="ltr">Weltliteratur</bdi>) מאיר באור חדש את מלאכת התרגום התרבותי של טקסטים קלאסיים (כמו מעברו של פאוסט לעברית)?</li>
+        </ol>
+        <button type="button" class="hint-toggle-btn" onclick="toggleHint('hint-3', this)">הצג כיוון למחשבה</button>
+        <div id="hint-3" class="hint-drawer hidden-el">
+          חשבו על ההבחנה שערכו חוקרים בין <em>ניכוס</em> (<bdi dir="ltr">appropriation</bdi>) כפוי לבין <em>אסוננס</em> (<bdi dir="ltr">assonance</bdi>) — צליל תואם השומר על ההבדל ועל השונות בין הקולות, כפי שגתה עצמו התבטא בהקדמותיו ל<em>דיוואן</em>.
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="note-lesson-3">מחברת הסמינר שלך — הערות ותשובות לשיעור ג׳</label>
+          <textarea class="sonnet-textarea" id="note-lesson-3" placeholder="כתבו כאן על הדיוואן המערב-מזרחי, חאפז והרעיון של ספרות עולם..." oninput="scheduleNoteSave(3)"></textarea>
+        </div>
+        <div class="seminar-actions">
+          <span class="save-status" id="status-lesson-3" aria-live="polite"></span>
+          <button type="button" class="btn btn-primary" id="complete-btn-3" onclick="toggleLessonComplete(3)">סמן שיעור ג׳ כהושלם</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 4 -->
+    <section id="lesson-4" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">שיעור ד׳ · בעקבות הרצאת ותרגום פרופ׳ ניצה בן-ארי</span>
+        <h2 class="section-title">פאוסט: המדע, האלכימיה, מפיסטופלס והמאבק בין שכל ליצר</h2>
+        <p class="section-subtitle">״סיכום הסיכומים״ של חיי גתה — מייאושו של המלומד בחדר הלימוד ועד הברית, האשליה והגאולה</p>
+      </div>
+
+      <div class="objectives-box">
+        <div class="objectives-title">מטרות למידה</div>
+        <ul class="objectives-list">
+          <li>להבין מדוע ספקנותו של פאוסט כלפי האקדמיה של זמנו (פילוסופיה, משפטים, רפואה, תיאולוגיה) פותחת את שאלת גבולות המדע.</li>
+          <li>לעקוב אחר התפקיד הפילוסופי של מפיסטופלס (״הרוח השוללת תמיד״ / הלץ המדרבן) ככוח המונע קיפאון ויוצר תנועה אנושית.</li>
+          <li>להבחין בין המדע האלכימי ה״מאגי״ בחלק א׳ לבין השאיפה ההנדסית־אזרחית של פאוסט בחלק ב׳.</li>
+        </ul>
+      </div>
+
+      <div class="prose-measure">
+        <p class="drop-cap">
+          גתה כינה את <em>פאוסט</em> <bdi dir="ltr">summa summarum</bdi> — סיכום הסיכומים של חייו, והקדיש לו כשישים שנות יצירה (1772–1832). בניגוד לאגדת הכישוף העממית מ־1587, שבה מכר הרופא האלכימאי ד״ר יוהנס פאוסטוס את נשמתו לשטן בעבור עושר ונעורים, גתה פותח ב<em>פרולוג בשמים</em> על פי דגם ספר איוב: מפיסטופלס אינו דמות מבעיתה של רוע מוחלט, אלא ליצן חצר שטני שהאל מפקיד בידיו את תפקיד ה״מדרבן״ — למנוע מן האדם לשקוע בבטלה מנוונת.
+        </p>
+        <p>
+          תמונת הלילה בחדר הלימוד פותחת באנחה המפורסמת (<bdi dir="ltr">ach!</bdi>) של מלומד שהקיף את ארבע פקולטות האוניברסיטה ונשאר ״כסיל עלוב״ כמקודם. שיטות המדע המכני אינן מצליחות לגעת ״בדבר המחזיק את העולם מבפנים״. מתוך הייאוש והקרע בין שתי הנשמות המתרוצצות בחזהו — האחת הנאחזת בהנאות החומר והיצר והשנייה הנמשכת אל שדות האור הרוחניים — כורת פאוסט ברית עם מפיסטופלס. ואולם תנאי ההתערבות של פאוסט ייחודי: השטן יזכה בנשמתו רק אם יצליח להשביעו עד כדי כך שיאמר אל הרגע החולף ״הישאר, כה נאה אתה!״.
+        </p>
+        <p>
+          האלכימיה במחזה — מן ה״מטבח השחור״ והניסוי של ״הארי האדום״ וה״חבצלת״ ליצירת אבן החכמים ועד ליצירת ההומונקולוס במעבדה — משרטטת ביקורת חריפה על האשליה שאפשר לפענח חיים בפירוק כימי (<bdi dir="ltr">Encheiresin naturae</bdi>). בחלק השני, לאחר טרגדיית גרטכן, עובר פאוסט משכרון התענוגות הפרטיים אל פעילות היסטורית־טכנית לייבוש שטח מן הים למען ״עם חופשי על אדמה חופשית״. אף שפאוסט אינו נקי מחטא ומהתנשאות, מלאכי השרת מביאים לגאולתו: ״כל השואף במאמץ מתמיד — אותו נוכל לגאול.״
+        </p>
+      </div>
+
+      <div class="bilingual-verse">
+        <div class="bilingual-col-ltr">
+          Habe nun, ach! Philosophie,<br>
+          Juristerei und Medizin,<br>
+          Und leider auch Theologie<br>
+          Durchaus studiert, mit heißem Bemühn.<br>
+          Da steh ich nun, ich armer Tor!<br>
+          Und bin so klug als wie zuvor.
+        </div>
+        <div class="bilingual-col-rtl">
+          למדתי, אהה, ובחשק גדול<br>
+          פילוסופיה, משפט ורפואה,<br>
+          וגם על התיאולוגיה, צר להודות,<br>
+          שקדתי בלהט דומה.<br>
+          ונותרתי עלוב וחסר בינה,<br>
+          כמותי המלא ולא החכימה.
+          <span class="verse-source">גתה, <em>פאוסט</em> (מונולוג הפתיחה, חדר הלימוד), בתרגום ניצה בן־ארי</span>
+        </div>
+      </div>
+
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">המעבדה הפאוסטיאנית: ארבע תחנות במאבק שבין שכל, יצר ושלילה</h3>
+          <p class="panel-desc">הזיזו את הסמן בין התחנות הדרמטיות כדי לבחון כיצד מתהפכים היחסים בין פאוסט, מפיסטופלס והטבע</p>
+        </div>
+
+        <div class="slider-row">
+          <label class="input-label" for="faust-slider">בחירת שלב במחזה (1 = חדר הלימוד בחלק א׳ · 4 = סכרי הים והגאולה בחלק ב׳)</label>
+          <input type="range" min="1" max="4" step="1" value="1" id="faust-slider" class="sonnet-range" oninput="updateFaustFromSlider(this.value)">
+          <div class="btn-row" style="margin-bottom:0;">
+            <button type="button" class="btn tab-btn" id="faust-btn-1" onclick="setFaustStage(1)">1. לילה וייאוש המדע</button>
+            <button type="button" class="btn tab-btn" id="faust-btn-2" onclick="setFaustStage(2)">2. שתי נשמות והברית</button>
+            <button type="button" class="btn tab-btn" id="faust-btn-3" onclick="setFaustStage(3)">3. מטבח המכשפה והלץ</button>
+            <button type="button" class="btn tab-btn" id="faust-btn-4" onclick="setFaustStage(4)">4. ייבוש הים והרגע החולף</button>
+          </div>
+        </div>
+
+        <div class="stage-display" id="faust-stage" aria-live="polite"></div>
+      </div>
+
+      <div class="insights-block">
+        <div class="insights-heading">תובנות פילוסופיות מרכזיות</div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>גבול האקדמיה האנליטית</h4>
+            <p>פאוסט פותח בקריסה של ההכרה הספרית הקרה: ידע שאינו נוגע בחיים עצמם מוביל לניהיליזם או לכמיהה מאגית לאינסוף.</p>
+          </div>
+          <div class="insight-item">
+            <h4>תפקידה הדיאלקטי של השלילה</h4>
+            <p>מפיסטופלס הוא ״הלא הנצחי״ המכריח את האדם לפעול. ללא החיכוך עם הספק והיצר, רוח האדם עלולה לקפוא בשאננות.</p>
+          </div>
+          <div class="insight-item">
+            <h4>גאולה מתוך שאיפה מתמדת</h4>
+            <p>גתה מחליף את משפט הגיהינום המוסרי של האגדה הנוצרית בציווי של חתירה אינסופית: עצם האי־שביעות שומר על חיוניות האדם.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="seminar-box">
+        <div class="seminar-top">
+          <span class="kicker" style="margin:0;">דיון וכתיבה אישית · שיעור ד׳</span>
+          <span class="tag" id="badge-lesson-4">טרם הושלם</span>
+        </div>
+        <ol class="question-list">
+          <li>פאוסט נגאל בסוף המחזה אף שגרם חורבן בחייה של גרטכן ובחלק ב׳ הסתייע באלימות בוזזת להשגת פרויקט ההנדסה שלו. האם תפיסת הגאולה של גתה מוסרית או קיומית־אסתטית?</li>
+          <li>מדוע בחר המשכיל העברי מאיר לטריס לתרגם את פאוסט דווקא כדמותו של התנא אלישע בן אבויה (״אחר״)? מה משותף למשבר האמונה והדעת של שניהם?</li>
+        </ol>
+        <button type="button" class="hint-toggle-btn" onclick="toggleHint('hint-4', this)">הצג כיוון למחשבה</button>
+        <div id="hint-4" class="hint-drawer hidden-el">
+          זכרו את הערתו של פרופ׳ סימון סאנטו במאה ה־19, שהשווה בין פאוסט לאלישע בן אבויה: בשני המקרים זהו החכם המבקש לחדור את מסך הידע המסורתי ולטעום מפרי עץ הדעת האסור — ואף שילם על כך בקרע קיומי עמוק.
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="note-lesson-4">מחברת הסמינר שלך — הערות ותשובות לשיעור ד׳</label>
+          <textarea class="sonnet-textarea" id="note-lesson-4" placeholder="רשמו כאן את מחשבותיכם על פאוסט, מפיסטופלס והמאבק שבין שכל ליצר..." oninput="scheduleNoteSave(4)"></textarea>
+        </div>
+        <div class="seminar-actions">
+          <span class="save-status" id="status-lesson-4" aria-live="polite"></span>
+          <button type="button" class="btn btn-primary" id="complete-btn-4" onclick="toggleLessonComplete(4)">סמן שיעור ד׳ כהושלם</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON 5 -->
+    <section id="lesson-5" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">שיעור ה׳ · בעקבות הרצאת פרופ׳ רז חן-מוריס והמפגש עם הומבולדט</span>
+        <h2 class="section-title">המדע הגתהיאני האלטרנטיבי: התבוננות הוליסטית בטבע, צבע ומורפולוגיה</h2>
+        <p class="section-subtitle">מדוע התנגד גתה לאופטיקה של ניוטון, ומה גילה יחד עם אלכסנדר פון הומבולדט על הקשר שבין מדע לדמיון?</p>
+      </div>
+
+      <div class="objectives-box">
+        <div class="objectives-title">מטרות למידה</div>
+        <ul class="objectives-list">
+          <li>להבין את המושג <strong>״אמפיריציזם עדין״</strong> (<bdi dir="ltr">zarte Empirie</bdi>) — התבוננות הוליסטית שבה המתבונן משתתף בהיחשפות התופעה.</li>
+          <li>להשוות בין הפרדיגמה המכנית־מתמטית של ניוטון לבין <em>תורת הצבעים</em> (<bdi dir="ltr">Farbenlehre</bdi>, 1810) המבוססת על קוטביות אור וחושך ותפקיד העין.</li>
+          <li>להכיר את תרומת גתה לביולוגיה — טביעת המונח <strong>מורפולוגיה</strong>, ״הצמח הקדמוני״ (<bdi dir="ltr">Urpflanze</bdi>) ונשימת ההתרחבות וההתכווצות.</li>
+        </ul>
+      </div>
+
+      <div class="prose-measure">
+        <p class="drop-cap">
+          לעיתים קרובות נשכח כי גתה ראה בכתביו המדעיים — בגאולוגיה, בבוטניקה, באנטומיה ובאופטיקה — הישג שאינו נופל מן היצירה השירית שלו, ואף עולה עליו. מפגשו העמוק עם חוקר הטבע אלכסנדר פון הומבולדט ביינה שבוויימאר חולל מהפך הדדי: שילר חשש כי הומבולדט יסיט את גתה מן הספרות, אך בפועל הומבולדט עצמו למד מגתה כי אין די במדידות אינסופיות וכי נחוץ <em>דמיון מדעי</em> כדי לזהות דפוסים חבויים המאחדים תופעות רחוקות.
+        </p>
+        <p>
+          מול המדע המכני הניוטוני, המבודד עצמים במעבדה אפלה ומפרק אותם ליחידות כמותיות מתות, הציע גתה <strong>״מדע אחר״</strong> המבוסס על ״אמפיריציזם עדין״. ב<em>תורת הצבעים</em> (1810) יצא גתה בחריפות נגד ניוטון: לטענתו, האור הלבן אינו מורכב מצבעים ה״מתחבאים״ בתוכו; הצבע נולד במפגש חי בין <strong>האור לחושך</strong> (״מעשיו וסבלו של האור״) ומתגבש בעין האנושית הפעילה המגיבה אליו בצבעים משלימים.
+        </p>
+        <p>
+          היגיון דומה הוביל את גתה בבוטניקה. בחיבורו <em>המטמורפוזה של הצמחים</em> (1790) ובאלגיה הנודעת בשם זה (1798) טען כי איברי הצמח — העלים, הגביע, עלי הכותרת, האבקנים והפרי — אינם חלקים מכניים נפרדים אלא התגלמויות משתנות של איבר בסיסי אחד (העלה) הפועם במחזוריות של <strong>התרחבות והתכווצות</strong> (<bdi dir="ltr">Expansion und Kontraktion</bdi>). מדע זה משיב את הסובייקט החושב והחש אל תוך לב הטבע.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE LAB 1: GOETHE'S COLOR WHEEL VS NEWTON -->
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">מעבדת הצבע של גתה: קוטביות אור וחושך מול ניוטון</h3>
+          <p class="panel-desc">לחצו על כל גוון במעגל הצבעים של גתה (<bdi dir="ltr">Farbenkreis</bdi>) כדי לחקור את הצבע המשלים ואת משמעותו הפיזיולוגית והאסתטית</p>
+        </div>
+
+        <div class="science-lab-grid">
+          <div class="wheel-container">
+            <svg class="wheel-svg" viewBox="0 0 300 300" role="img" aria-label="מעגל הצבעים של גתה בשישה חלקים">
+              <title>מעגל הצבעים של גתה</title>
+              <!-- 6 wedges centered at 150,150, outer R=130, inner R=52 -->
+              <!-- Top (Yellow: -120 to -60 deg) -->
+              <path id="wedge-0" class="wheel-wedge selected-wedge" fill="var(--wheel-yellow)" stroke="var(--background)" stroke-width="2"
+                    d="M 85 37.4 A 130 130 0 0 1 215 37.4 L 176 105 A 52 52 0 0 0 124 105 Z"
+                    onclick="selectColorWedge(0)" tabindex="0" role="button" aria-label="צהוב" onkeydown="handleWedgeKey(event,0)"/>
+              <!-- Top-Right (Orange: -60 to 0 deg) -->
+              <path id="wedge-1" class="wheel-wedge" fill="var(--wheel-orange)" stroke="var(--background)" stroke-width="2"
+                    d="M 215 37.4 A 130 130 0 0 1 280 150 L 202 150 A 52 52 0 0 0 176 105 Z"
+                    onclick="selectColorWedge(1)" tabindex="0" role="button" aria-label="כתום" onkeydown="handleWedgeKey(event,1)"/>
+              <!-- Bottom-Right (Red/Purpur: 0 to 60 deg) -->
+              <path id="wedge-2" class="wheel-wedge" fill="var(--wheel-red)" stroke="var(--background)" stroke-width="2"
+                    d="M 280 150 A 130 130 0 0 1 215 262.6 L 176 195 A 52 52 0 0 0 202 150 Z"
+                    onclick="selectColorWedge(2)" tabindex="0" role="button" aria-label="אדום-ארגמן" onkeydown="handleWedgeKey(event,2)"/>
+              <!-- Bottom (Violet: 60 to 120 deg) -->
+              <path id="wedge-3" class="wheel-wedge" fill="var(--wheel-purple)" stroke="var(--background)" stroke-width="2"
+                    d="M 215 262.6 A 130 130 0 0 1 85 262.6 L 124 195 A 52 52 0 0 0 176 195 Z"
+                    onclick="selectColorWedge(3)" tabindex="0" role="button" aria-label="סגול" onkeydown="handleWedgeKey(event,3)"/>
+              <!-- Bottom-Left (Blue: 120 to 180 deg) -->
+              <path id="wedge-4" class="wheel-wedge" fill="var(--wheel-blue)" stroke="var(--background)" stroke-width="2"
+                    d="M 85 262.6 A 130 130 0 0 1 20 150 L 98 150 A 52 52 0 0 0 124 195 Z"
+                    onclick="selectColorWedge(4)" tabindex="0" role="button" aria-label="כחול" onkeydown="handleWedgeKey(event,4)"/>
+              <!-- Top-Left (Green: 180 to 240 deg) -->
+              <path id="wedge-5" class="wheel-wedge" fill="var(--wheel-green)" stroke="var(--background)" stroke-width="2"
+                    d="M 20 150 A 130 130 0 0 1 85 37.4 L 124 105 A 52 52 0 0 0 98 150 Z"
+                    onclick="selectColorWedge(5)" tabindex="0" role="button" aria-label="ירוק" onkeydown="handleWedgeKey(event,5)"/>
+              <!-- Center ring & polarity axis -->
+              <circle cx="150" cy="150" r="48" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5" aria-hidden="true"/>
+              <line x1="150" y1="106" x2="150" y2="194" stroke="var(--outline-variant)" stroke-dasharray="3 3" aria-hidden="true"/>
+              <text x="150" y="144" text-anchor="middle" fill="var(--on-surface)" font-size="13" font-weight="700" font-family="var(--font-headline)">מעגל גתה</text>
+              <text x="150" y="164" text-anchor="middle" fill="var(--on-surface-variant)" font-size="11" font-family="var(--font-body)">אור ↔ חושך</text>
+            </svg>
+            <div class="btn-row" style="margin-bottom:0;">
+              <button type="button" class="btn tab-btn" id="col-btn-0" onclick="selectColorWedge(0)">צהוב</button>
+              <button type="button" class="btn tab-btn" id="col-btn-1" onclick="selectColorWedge(1)">כתום</button>
+              <button type="button" class="btn tab-btn" id="col-btn-2" onclick="selectColorWedge(2)">ארגמן</button>
+              <button type="button" class="btn tab-btn" id="col-btn-3" onclick="selectColorWedge(3)">סגול</button>
+              <button type="button" class="btn tab-btn" id="col-btn-4" onclick="selectColorWedge(4)">כחול</button>
+              <button type="button" class="btn tab-btn" id="col-btn-5" onclick="selectColorWedge(5)">ירוק</button>
+            </div>
+          </div>
+
+          <div class="stage-display" id="color-stage" aria-live="polite"></div>
+        </div>
+
+        <table class="sonnet-table" aria-label="השוואה בין המדע הניוטוני למדע הגתהיאני">
+          <thead>
+            <tr>
+              <th>ממד</th>
+              <th>המדע המכני (ניוטון)</th>
+              <th>המדע הגתהיאני (אמפיריציזם עדין)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>מקור הצבע</strong></td>
+              <td>האור הלבן מורכב פיזיקלית מקרניים צבעוניות בעלות אורכי גל שונים.</td>
+              <td>הצבע הוא ״תופעה קדמונית״ הנולדת במפגש שבין אור לחושך (עכירות ותווך).</td>
+            </tr>
+            <tr>
+              <td><strong>מעמד המתבונן</strong></td>
+              <td>תודעה מנותקת המודדת גלים, זוויות שבירה ומספרים בחדר חשוך.</td>
+              <td>העין האנושית היא איבר חי ופעיל היוצר צבעים משלימים ושלם הרמוני.</td>
+            </tr>
+            <tr>
+              <td><strong>מטרת המדע</strong></td>
+              <td>שליטה, חיזוי מתמטי ורדוקציה לחוקים מכניים אחידים.</td>
+              <td>הבנת שלמות הטבע (<em>מורפולוגיה</em>) ושותפות אסתטית־מוסרית של האדם בטבע.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE LAB 2: METAMORPHOSIS OF PLANTS -->
+      <div class="interactive-panel card-wrapper">
+        <div class="panel-header">
+          <h3 class="panel-title">המטמורפוזה של הצמח: קצב ההתרחבות וההתכווצות</h3>
+          <p class="panel-desc">נווטו בין ששת שלבי הצמח (<bdi dir="ltr">Urpflanze</bdi>) כדי לעקוב אחר תנועת האיבר האחד מן הזרע ועד הפרי</p>
+        </div>
+
+        <div class="science-lab-grid">
+          <div style="text-align:center;">
+            <svg id="botany-svg" class="botany-svg" viewBox="0 0 260 220" role="img" aria-label="דיאגרמה של המטמורפוזה של הצמחים"></svg>
+          </div>
+          <div>
+            <div class="slider-row">
+              <label class="input-label" for="plant-slider">שלב ההתפתחות המורפולוגי (1–6)</label>
+              <input type="range" min="1" max="6" step="1" value="1" id="plant-slider" class="sonnet-range" oninput="updatePlantFromSlider(this.value)">
+              <div class="btn-row" style="justify-content:flex-start; margin-bottom:0;">
+                <button type="button" class="btn tab-btn" id="plant-btn-1" onclick="setPlantStage(1)">1. זרע</button>
+                <button type="button" class="btn tab-btn" id="plant-btn-2" onclick="setPlantStage(2)">2. עלי גבעול</button>
+                <button type="button" class="btn tab-btn" id="plant-btn-3" onclick="setPlantStage(3)">3. גביע</button>
+                <button type="button" class="btn tab-btn" id="plant-btn-4" onclick="setPlantStage(4)">4. כותרת</button>
+                <button type="button" class="btn tab-btn" id="plant-btn-5" onclick="setPlantStage(5)">5. אבקנים</button>
+                <button type="button" class="btn tab-btn" id="plant-btn-6" onclick="setPlantStage(6)">6. פרי וזרע</button>
+              </div>
+            </div>
+            <div class="stage-display" id="plant-stage" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insights-block">
+        <div class="insights-heading">תובנות פילוסופיות מרכזיות</div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>אמפיריציזם עדין</h4>
+            <p>תיאוריה טובה אצל גתה אינה הפשטה המנתקת אותנו מן החושים; ההתבוננות עצמה היא כבר תיאוריה, אם היא קשובה לשלם.</p>
+          </div>
+          <div class="insight-item">
+            <h4>הדינמיות של הצורה</h4>
+            <p>בטבע אין צורות קפואות לנצח: קוטביות והעצמה (<em>Polarität und Steigerung</em>) מניעות כל אורגניזם מזרע דרך פרח אל פרי.</p>
+          </div>
+          <div class="insight-item">
+            <h4>מדע ודמיון (גתה והומבולדט)</h4>
+            <p>כימות בלבד מפורר את הטבע לאוסף פרטים. אינטואיציה פואטית ודיוק תצפיתי משלימים זה את זה בהבנת האורגניזם החי.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="seminar-box">
+        <div class="seminar-top">
+          <span class="kicker" style="margin:0;">דיון וכתיבה אישית · שיעור ה׳</span>
+          <span class="tag" id="badge-lesson-5">טרם הושלם</span>
+        </div>
+        <ol class="question-list">
+          <li>האם ביקורתו של גתה על הרדוקציוניזם המדעי רלוונטית גם בעידן מדעי המחשב, הבינה המלאכותית ומדעי המוח של ימינו? היכן חיוני ״אמפיריציזם עדין״?</li>
+          <li>מדוע הזדקק חוקר הטבע אלכסנדר פון הומבולדט לשותפותו של המשורר גתה כדי לנסח מבט אקולוגי־גלובלי על הטבע?</li>
+        </ol>
+        <button type="button" class="hint-toggle-btn" onclick="toggleHint('hint-5', this)">הצג כיוון למחשבה</button>
+        <div id="hint-5" class="hint-drawer hidden-el">
+          חשבו על האקולוגיה המודרנית: הומבולדט יצר את ״קווי הגובה והאקלים״ מתוך הבנה שאי־אפשר להבין צמח או בעל חיים במנותק מרשת החיים הסובבת אותו — תובנה שצמחה מתוך שיחותיו על מורפולוגיה וצורות חיות עם גתה.
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="note-lesson-5">מחברת הסמינר שלך — הערות ותשובות לשיעור ה׳</label>
+          <textarea class="sonnet-textarea" id="note-lesson-5" placeholder="כתבו כאן על המדע הגתהיאני, תורת הצבעים והמטמורפוזה של הצמחים..." oninput="scheduleNoteSave(5)"></textarea>
+        </div>
+        <div class="seminar-actions">
+          <span class="save-status" id="status-lesson-5" aria-live="polite"></span>
+          <button type="button" class="btn btn-primary" id="complete-btn-5" onclick="toggleLessonComplete(5)">סמן שיעור ה׳ כהושלם</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY & SEMINAR SYNTHESIS -->
+    <section id="glossary" class="lesson-section reveal-section">
+      <div class="section-header">
+        <span class="kicker">מילון מושגים וסיכום מסע הלימוד</span>
+        <h2 class="section-title">מושגי מפתח בהגותו של גתה וייצוא מחברת הסמינר</h2>
+        <p class="section-subtitle">סננו את מונחי היסוד לפי נושא או הורידו את רישומי הדיון האישיים שלכם לקובץ טקסט מסכם</p>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="סינון מילון מושגים">
+        <button type="button" class="btn tab-btn" id="gloss-btn-all" onclick="filterGlossary('all')">כל המושגים</button>
+        <button type="button" class="btn tab-btn" id="gloss-btn-1" onclick="filterGlossary('1')">שיעור א׳ · פרומתאוס</button>
+        <button type="button" class="btn tab-btn" id="gloss-btn-2" onclick="filterGlossary('2')">שיעור ב׳ · בילדונג</button>
+        <button type="button" class="btn tab-btn" id="gloss-btn-3" onclick="filterGlossary('3')">שיעור ג׳ · דיוואן</button>
+        <button type="button" class="btn tab-btn" id="gloss-btn-4" onclick="filterGlossary('4')">שיעור ד׳ · פאוסט</button>
+        <button type="button" class="btn tab-btn" id="gloss-btn-5" onclick="filterGlossary('5')">שיעור ה׳ · מדע</button>
+      </div>
+
+      <div class="glossary-grid" id="glossary-grid" aria-live="polite"></div>
+
+      <div class="seminar-box" style="margin-top: var(--space-2xl);">
+        <div class="seminar-top">
+          <div>
+            <span class="kicker" style="margin:0;">ניהול ושמירת הלמידה</span>
+            <h3 class="panel-title" style="margin-top: var(--space-xs);">סיכום ההתקדמות והערות הסמינר</h3>
+          </div>
+          <span class="tag" id="summary-count-tag">0 הערות שמורות</span>
+        </div>
+        <p id="summary-state-desc" style="color: var(--on-surface-variant); margin-top: 0;">
+          טרם סימנתם שיעורים כהושלמו או שמרתם הערות. ניתן לסמן כל שיעור, להשיב על שאלות הדיון במחברת, ולייצא את סיכומכם בכל עת.
+        </p>
+        <div class="seminar-actions">
+          <button type="button" class="btn btn-primary" onclick="exportSeminarNotes()">ייצוא סיכום מחברת הסמינר (.txt)</button>
+          <button type="button" class="btn" id="reset-state-btn" onclick="resetAllProgress(this)">אפס התקדמות והערות</button>
+        </div>
+        <div class="inline-msg" id="export-status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SOURCES ATTRIBUTION -->
+    <footer class="ruled" style="margin-top: var(--space-2xl); text-align: center;">
+      <span class="kicker">מקורות העיון ועקרונות העריכה</span>
+      <p style="max-width: 65ch; margin: 0 auto; font-size: 0.94rem; color: var(--on-surface-variant);">
+        מהדורה זו נערכה על בסיס סדרת ההרצאות התשיעית של מרכז שפינוזה במכון ון ליר בירושלים,
+        <em>״גתה: משורר, מדען, פילוסוף״</em> (בעריכת ד״ר דרור ינון וד״ר פיני איפרגן, בהשתתפות ד״ר פיני איפרגן,
+        ד״ר קארין נויבורגר-טויטו, פרופ׳ ניצה בן-ארי ופרופ׳ רז חן-מוריס); תרגומה המוער של פרופ׳ ניצה בן-ארי
+        ל<em>פאוסט</em> (הוצאת אוניברסיטת תל אביב, 2006, פרויקט בן-יהודה); מחקריה של אנדריאה וולף על גתה ואלכסנדר פון הומבולדט;
+        דברי פרשנות מאת גדעון עפרת על <em>פרומתאוס</em>; והאסופה <bdi dir="ltr">Frontiers of Jewish Scholarship: Expanding Origins, Transcending Borders</bdi>
+        (עורכים: <bdi dir="ltr">Anne O. Albert, Noah S. Gerber, Michael A. Meyer</bdi>, 2022, ובפרט מסתה של <bdi dir="ltr">Clémence Boulouque</bdi> על ספרות ואסוננס).
+      </p>
+    </footer>
+
+  </div>
+</div>
+
+<api-shim></api-shim>
+<script>
+  // --- DATA DEFINITIONS (All strings use backtick template literals) ---
+
+  const TRIAD_DATA = {
+    prometheus: {
+      title: `פרומתאוס — הטיטאן המורד והמשבר של האוטונומיה`,
+      subtitle: `1773 (״הסער והפרץ״) ↔ 1808 (״פנדורה״)`,
+      body: `בראשית דרכו זיהה גתה את עצמו כמין פרומתאוס המורד בסמכות האלים ומכונן עולם חילוני משל עצמו. עם בגרותו והתפכחותו מן הטיראניות של הכוח, הפך הטיטאן אצל גתה (במחזה ״פנדורה״) לדמות שגוערת בעצמה והופכת לשכפול של זאוס — לקח מר על מגבלות האדם המבקש להחליף את האל.`
+    },
+    faust: {
+      title: `פאוסט — הידע האנושי, התשוקה והחתירה המתמדת`,
+      subtitle: `1772 (Urfaust) ↔ 1832 (חלק שני)`,
+      body: `פאוסט ליווה את גתה שישים שנה כמעין סכום ביניים מתחדש של חייו. מהמלומד המתוסכל בחדרו המאובק, דרך טרגדיית התשוקה של גרטכן ועד חזונו של ״עם חופשי על אדמה חופשית״, פאוסט מגלם את הקרע שבין התבונה, היצר, האלכימיה ושאלת הגאולה של מי שלעולם אינו נח על זרי הדפנה.`
+    },
+    napoleon: {
+      title: `נפוליאון — פרומתאוס של הפוליטיקה והקטגוריה של ״הדימוני״`,
+      subtitle: `המפגש בארפורט, אוקטובר 1808`,
+      body: `בעיני גתה היה נפוליאון גילום קונקרטי בהיסטוריה של הכוח הפרומתאי: מצביא שהביא רעידת אדמה אירופית, פתח מרחבי נאורות והושלך לבסוף לגלות סנט הלנה. חוסר היכולת לאלף את נפוליאון בקטגוריות של מוסר או שכל הוביל את גתה לנסח את מושג ״הדימוני״ — כוח קוסמי־גורלי שאין עומדים בפניו.`
+    }
+  };
+
+  const PROM_STAGES = [
+    {
+      heading: `1773 · ״פרומתאוס״ — מרד האני והסובייקט המבוסס־לב`,
+      quote: `״הלא אֵי פעם קיוויתי שהאלים ישמעו... אך דבר לא עלוב מהם תחת השמש.״`,
+      analysis: `בשיר הרומנטי המוקדם גתה משחרר את האדם מתלות דתית. השפה עצמה מתפקדת כ״פרפורמנס״: המעבר בבית האחרון ללשון עתיד מכריז על בריאה חילונית עצמאית. כאן גתה עדיין סבור שהיוצר האנושי מסוגל להציב גבול לאלוהות.`
+    },
+    {
+      heading: `1808 · המפגש בארפורט — התנגשות הפואטיקה בהיסטוריה`,
+      quote: `״אתה אדם, מסייה גתה״ (מילותיו המפורסמות של נפוליאון במפגש בארפורט)`,
+      analysis: `נפוליאון כבר אינו דמות מיתולוגית אלא פרומתאוס הממשי של הפוליטיקה. גתה המבוגר נדרש לעבד את העובדה שכוח היסטורי מוחשי הוציא אל הפועל את המהפכה שדימה בדמיונו האסתטי, ואף אתגר אותו לכתוב טרגדיה פוליטית על ״מות קיסר״.`
+    },
+    {
+      heading: `1808–1832 · ״פנדורה״ וה״דימוני״ — פיכחון ומעבר למוסר`,
+      quote: `״נפוליאון הוא דימוני; מפיסטופלס לא, וגם אני לא.״ (בשיחות עם אקרמן)`,
+      analysis: `גתה מתרחק מן הפרומתאיות הנאיבית: במחזה ״פנדורה״ פרומתאוס עצמו נוקט עריצות זהה לזו של זאוס, ובמקביל מתגבשת ההבנה של ״הדימוני״ — אינקרנציה של עוצמה חורגת־גבול שאינה ניתנת לריסון רציונלי, ומלמדת כי ״אין מורד באל אלא האל עצמו״.`
+    }
+  ];
+
+  const MEISTER_ROWS = [
+    {
+      milestone: `מריאנה והשאיפה לתיאטרון`,
+      classic: `הצעד הראשון לשחרור מכבלי הבית הבורגני: וילהלם מגלה תשוקה לאמנות ומבקש להקים תיאטרון לאומי שיעצב את התרבות הגרמנית.`,
+      ironic: `וילהלם שבוי באשליה עיוורת: הוא אינו מבין את מצוקתה של מריאנה, חושד בה לשווא ומתגלה כחסר כישרון פרקטי להבין את המציאות.`
+    },
+    {
+      milestone: `שרשרת הנשים (פילינה, הרוזנת, תרזה, נטליה)`,
+      classic: `סולם עולה של התפתחות רגשית, מוסרית ואינטלקטואלית: כל דמות נשית מקרבת את הגיבור אל האיזון שבין חוש לאסתטיקה ומוסר.`,
+      ironic: `חיברות משמעו צמצום: הדמויות הססגוניות, החופשיות והחריגות (מיניון ואיש הנבל) מתות כדי שתיותר רק ״הנפש היפה״ הסדורה והצייתנית.`
+    },
+    {
+      milestone: `חברת המגדל והכרה בפליקס`,
+      classic: `השלמת החניכה והגעת הגיבור לייעודו: וילהלם מגלה את אבהותו, מאמץ את בנו פליקס, ומשתלב במעמד הנאור מתוך אחריות חברתית וכלכלית.`,
+      ironic: `חברת המגדל היא אצולה המשתלבת בעליית הקפיטל והנדל״ן; הצלת פליקס מהרעלה מתרחשת לגמרי במקרה (שתייה מן הבקבוק), ולא מתוך בגרות מוסרית.`
+    },
+    {
+      milestone: `הסיום והיציאה למסע לאיטליה`,
+      classic: `אינטגרציה של היחיד בעולם: פתיחת פרק בוגר ובריא של הורות ומעשה אזרחי יצרני.`,
+      ironic: `אין נחלה ואין שלמות: כמו בראשית הספר, וילהלם שוב אורז מזוודות ובורח אל מסע חדש — ה־Bildungsroman מפורק מבפנים.`
+    }
+  ];
+
+  const DIVAN_MOTIFS = [
+    {
+      title: `אחדות המזרח והמערב (״מערב ומזרח אינם ניתנים עוד להפרדה״)`,
+      persian: `אצל חאפז משיראז (המאה ה־14), האמונה מתרחבת מעבר לגבולות כיתתיים: האלוהות נגלית בכל לב אוהב ובכל מרחב אנושי, ולא רק במסגד הרשמי.`,
+      goethe: `גתה מאמץ תובנה זו בעיצומה של המאה ה־19 האירופית, והופך את ״המזרח״ ממושג גאוגרפי אקזוטי למרחב רוחני המפרה את המערב המשוחרר מדעות קדומות.`
+    },
+    {
+      title: `יין, חושניות ואירוניה דתית`,
+      persian: `הגזאל של חאפז חוגג את היין ואת שיכרון האהבה כסמלים לאיחוד המיסטי, תוך עקיצה אירונית של הצבועים ושל דרשני המוסר הנוקשים.`,
+      goethe: `ב״ספר המוזג״ (Schenkenbuch) שבדיוואן, גתה יוצר מקבילה גרמנית־מזרחית לאותה רוח חופשית — שילוב של תענוג ארצי עם עמקות פילוסופית והתרסה עדינה נגד נוקשות דתית.`
+    },
+    {
+      title: `דיאלוג חאתם וזולייכה — שירה כשיתוף פעולה`,
+      persian: `סיפור יוסף וזולייכה במסורת הפרסית־מוסלמית מציג תשוקה סוחפת שבה האוהב והאהובה מוותרים על האגו הפרטי לטובת האחדות.`,
+      goethe: `גתה בורא את דמות ״חאתם״ ומקיים דיאלוג שירי חי עם מריאנה פון וילמר (״זולייכה״), ששיריה האמיתיים שולבו בספר — כך שהיצירה עצמה היא התמזגות של שני קולות.`
+    },
+    {
+      title: `ספרות עולם ותעבורת הרוח (Weltliteratur & Weltverkehr)`,
+      persian: `שירת חאפז חוצה מאות שנים ושפות — מן הפרסית אל התרגום הגרמני של האמר־פורגשטל, ודרכו אל שירת ויימאר.`,
+      goethe: `רעיון ה״אסוננס״ התרבותי: גתה מנסח את חזון ״ספרות העולם״, שבו התרגום מתפקד כגשר המבליט זיקה אוניברסלית (כפי שביקשו גם הוגי חוכמת ישראל בתרגומיהם לגרמנית ולעברית).`
+    }
+  ];
+
+  const FAUST_STAGES = [
+    {
+      title: `שלב 1 · לילה בחדר הלימוד — משבר הדעת והאקדמיה`,
+      tension: `השכל הלומד 90% · היצר 10%`,
+      quote: `״מבקש לחדור אל הדבר המחזיק את העולם מבפנים״`,
+      text: `פאוסט ספון בצינוק ספריו המאובק. ארבע הפקולטות המסורתיות הותירו אותו חסר בינה ממשית. כששיטות המדע המכני כושלות, הוא פונה אל המאגיה ואל ספר נוסטרדמוס ומזמן את רוח האדמה — הלועגת לו: ״הנך דומה לרוח שאתה תופס, לא לי!״.`
+    },
+    {
+      title: `שלב 2 · שער העיר והברית — ״שתי נשמות גרות בקרבי״`,
+      tension: `מאבק שקול: שכל אינסופי 50% ↔ דחף ארצי 50%`,
+      quote: `״אחת נאחזת בעולם בעבותות תאווה... השנייה מתרוממת בכוח לשדות האבות״`,
+      text: `פאוסט מנסח את הקיום האנושי כשסע מתמיד. בברית עם מפיסטופלס הוא מוסיף התערבות הפוכה לאגדה המסורתית: לא הנאה חושנית תפיל אותו, אלא אם ישבע ויאמר לרגע החולף ״הישאר, כה נאה אתה!״ — רגע של קיפאון מוחלט וביטול התשוקה.`
+    },
+    {
+      title: `שלב 3 · אלכימיה, מפיסטופלס ו״מאחז הטבע״`,
+      tension: `השלילה הלעגנית מפרקת את יוהרת החומר`,
+      quote: `״מה שלא אוחז הרוח, אבוד לבעליו — <bdi dir="ltr">Encheiresin naturae</bdi>״`,
+      text: `ממטבח המכשפה ועד הסאטירה של מפיסטופלס מול התלמיד: גתה לועג למדע המנתח המפריד בין חלקי החיים ומאבד את הקשר הרוחני המאחד אותם. האלכימיה (חתונת ״הארי האדום״ ו״החבצלת״ ויצירת הומונקולוס) היא סמל לתשוקה לזייף יצירה חיה במעבדה.`
+    },
+    {
+      title: `שלב 4 · חלק שני — ייבוש הים, פעולה היסטורית וגאולה`,
+      tension: `התעלות אל מעשה אזרחי 80% · צל אפל של כוח 20%`,
+      quote: `״כל השואף במאמץ מתמיד — אותו נוכל לגאול״`,
+      text: `לאחר טרגדיית גרטכן פונה פאוסט למרחב הציבורי: בניית סכרים מול הים ליצירת מולדת ל״עם חופשי על אדמה חופשית״. אף שאנשי הכוח של מפיסטופלס פוגעים בחפים מפשע (באוקיס ופילמון), עצם אי־שקיעתו בבטלה פותח פתח לגאולתו בידי החסד.`
+    }
+  ];
+
+  const COLOR_WHEEL_DATA = [
+    {
+      name: `צהוב (Gelb)`,
+      polarity: `הקוטב הפעיל — הצבע הקרוב ביותר לאור`,
+      complement: `סגול (Violett)`,
+      goetheDesc: `הגוון הראשון הנולד כאשר האור הטהור נחלש מעט דרך תווך עכור. בעל אופי שמח, בהיר, מרחיב ומעודד את העין; בטהרתו הוא מבטא עדינות וגמישות רוחנית.`
+    },
+    {
+      name: `כתום (Gelbrot / Orange)`,
+      polarity: `העצמה של האור (Steigerung)`,
+      complement: `כחול (Blau)`,
+      goetheDesc: `כשהצהוב מתרכז ומתעצם, הוא מקבל חום, אנרגיה ודחיפות. צבע זה מעורר פעולה, חיוניות ואפילו אי־שקט עז אצל הצופה.`
+    },
+    {
+      name: `אדום־ארגמן (Purpur)`,
+      polarity: `פסגת ההעצמה — איחוד שני הקצוות`,
+      complement: `ירוק (Grün)`,
+      goetheDesc: `אצל גתה הארגמן הטהור הוא המלכותי שבצבעים: הוא מאחד את שיא התגברות הצהוב־כתום עם שיא התעצמות הכחול־סגול, ומעורר רושם של כובד ראש, הוד וחסד.`
+    },
+    {
+      name: `סגול (Blaurot / Violett)`,
+      polarity: `העצמה של החושך`,
+      complement: `צהוב (Gelb)`,
+      goetheDesc: `הכחול המתרכז והמתגבר הופך לסגול — תנועה קדימה מלאת דריכות אך נטולת שמחה קלילה; בעיני גתה זהו גוון של מתח רוחני ודריכות פנימית.`
+    },
+    {
+      name: `כחול (Blau)`,
+      polarity: `הקוטב הסביל — הצבע הקרוב ביותר לחושך`,
+      complement: `כתום (Orange)`,
+      goetheDesc: `נולד כאשר חושך מובט דרך תווך מואר (כגון שמי היום מעל חלל השחור). הכחול הוא ״אין מענג״: הוא מתרחק מאיתנו ומושך אותנו בעקבותיו אל המרחק ואל ההתבוננות השקטה.`
+    },
+    {
+      name: `ירוק (Grün)`,
+      polarity: `שיווי משקל פשוט בין אור לחושך`,
+      complement: `ארגמן (Purpur)`,
+      goetheDesc: `מזוג אמיתי של צהוב וכחול: העין מוצאת בירוק מנוחה גמורה וסיפוק שווה־נפש, ללא דחף להוסיף או להתאמץ — ולכן זהו הצבע השולט בנוף החי של הצומח.`
+    }
+  ];
+
+  const PLANT_STAGES = [
+    {
+      step: 1,
+      name: `1. זרע ופסיגים (התכווצות ראשונית)`,
+      rhythm: `התכווצות (<bdi dir="ltr">Kontraktion</bdi>)`,
+      desc: `הצמח אצור כולו בתוך הגרעין הדחוס. בלחות ובאור מתבקעת הקליפה והאיבר הבסיסי מתחיל להימתח החוצה.`
+    },
+    {
+      step: 2,
+      name: `2. עלי הגבעול (התרחבות ראשונה)`,
+      rhythm: `התרחבות (<bdi dir="ltr">Expansion</bdi>)`,
+      desc: `העלים נפרשים אל האוויר והאור, נושמים ומתרחבים. גתה רואה בכל צמיחה בהמשך לא יותר מגלגול מעודן של אותו עלה קדמוני.`
+    },
+    {
+      step: 3,
+      name: `3. גביע הפרח (התכווצות שנייה)`,
+      rhythm: `התכווצות (<bdi dir="ltr">Kontraktion</bdi>)`,
+      desc: `המוהל הצמחי מתעדן והעלים מתכנסים מחדש סביב ציר מרכזי צפוף כדי להגן על הנבט של הפרח.`
+    },
+    {
+      step: 4,
+      name: `4. עלי הכותרת (התרחבות עדינה)`,
+      rhythm: `התרחבות (<bdi dir="ltr">Expansion</bdi>)`,
+      desc: `קפיצת מדרגה צורנית וצבעונית (״העצמה״): העלים משנים גוון למען היפרשות עדינה ומופשטת אל האור.`
+    },
+    {
+      step: 5,
+      name: `5. אבקנים ועלי (התכווצות שלישית לשיא ההעצמה)`,
+      rhythm: `התכווצות (<bdi dir="ltr">Kontraktion</bdi>)`,
+      desc: `האיברים מתדקקים עד לקצה גבול העידון והרוחניות של הצמח כדי לאפשר הפריה ויצירת חיים חדשים.`
+    },
+    {
+      step: 6,
+      name: `6. הפרי והזרע החדש (התרחבות מגינה וסגירת המעגל)`,
+      rhythm: `התרחבות והתכנסות מחודשת`,
+      desc: `הפרי מתרחב סביב הזרע הבשל (שחוזר ומאגרף בתוכו את הכל בנקודת התכווצות חדשה) — מחזור החיים שלם ונפתח מחדש.`
+    }
+  ];
+
+  const GLOSSARY_ITEMS = [
+    { term: `הדימוני (Das Dämonische)`, lesson: `1`, meta: `שיעור א׳ · פילוסופיה והיסטוריה`, def: `מונח שפיתח גתה ב״מחיי: פיוט ומציאות״ ובשיחות עם אקרמן לתיאור כוח על־אישי וגורלי הפועל בעולם (כגון נפוליאון) מבלי לציית לחוקי התבונה או המוסר.` },
+    { term: `הסער והפרץ (Sturm und Drang)`, lesson: `1`, meta: `שיעור א׳ · תנועה ספרותית`, def: `תנועה גרמנית צעירה (שנות ה־70 של המאה ה־18) שגתה עמד בראשה; העלתה על נס את הרגש הסוער, הגאונות החופשית והמרד בסמכות הדת והרציונליזם היבש.` },
+    { term: `פרפורמנס של הדיבור`, lesson: `1`, meta: `שיעור א׳ · פואטיקה ומודרניות`, def: `דיבור שאינו רק מתאר מציאות נתונה, אלא יוצר ומכונן את זהותו של הדובר (מודגם במעבר ללשון עתיד בבית האחרון של ״פרומתאוס״).` },
+    { term: `רומן חניכה (Bildungsroman)`, lesson: `2`, meta: `שיעור ב׳ · תורת הספרות`, def: `סוגה המתמקדת בהתפתחותו הפסיכולוגית, המוסרית והחברתית של גיבור צעיר עד לבגרות והשתלבות בחברה. וילהלם מייסטר הוא אב־הטיפוס המורכב והאירוני שלה.` },
+    { term: `חברת המגדל (Turmgesellschaft)`, lesson: `2`, meta: `שיעור ב׳ · פוליטיקה וחברה`, def: `אגודה סודית של אצילים נאורים ב״וילהלם מייסטר״, המנחה את דרכו של הגיבור ומייצגת את ניסיון האצולה להתאים את עצמה לעליית הבורגנות וההון.` },
+    { term: `האירוניה הגתהיאנית`, lesson: `2`, meta: `שיעור ב׳ · אסתטיקה וביקורת`, def: `מרחק סמוי של המספר מן הגיבור (שכונה בפי גתה ״כלב עלוב״), החושף כי התבגרותו אינה ניצחון הומניסטי טהור אלא גם כניעה למקריות ולנורמה.` },
+    { term: `ספרות עולם (Weltliteratur)`, lesson: `3`, meta: `שיעור ג׳ · תרבות השוואתית`, def: `חזון שטבע גתה בשיחותיו המאוחרות וב״דיוואן״, שלפיו העידן המודרני מביא להפריה הדדית בין ספרות לאומית אחת לרעותה דרך תרגום ודיאלוג.` },
+    { term: `אסוננס (Assonance)`, lesson: `3`, meta: `שיעור ג׳ · השוואה תרבותית`, def: `מושג שטבעה החוקרת קלמנס בולוק בהקשר של מדעי היהדות וגתה: הדהוד ספרותי־מוזיקלי היוצר קרבה בין תרבויות מבלי למחוק את ייחודן.` },
+    { term: `מאחז הטבע (Encheiresin naturae)`, lesson: `4`, meta: `שיעור ד׳ · פאוסט והמדע`, def: `מונח כימי שלועג לו מפיסטופלס ב״פאוסט״: ביקורת על האשליה שפירוק גוף חי ליסודות במעבדה מעניק אחיזה בקשר החי המלכד את הטבע.` },
+    { term: `הלא הנצחי (מפיסטופלס)`, lesson: `4`, meta: `שיעור ד׳ · דרמה ופילוסופיה`, def: `הרוח השוללת המוצבת ב״פאוסט״ כליצן חצר וככוח מדרבן שמונע מן האדם להירדם בשאננות ובבטלה.` },
+    { term: `אמפיריציזם עדין (zarte Empirie)`, lesson: `5`, meta: `שיעור ה׳ · מתודולוגיה מדעית`, def: `מונח גתהיאני לתיאור תצפית מדעית רגישה ובלתי־אלימה המשתתפת בתופעה השלמה במקום לפרק אותה בחשכת מעבדה.` },
+    { term: `הצמח הקדמוני (Urpflanze)`, lesson: `5`, meta: `שיעור ה׳ · מורפולוגיה`, def: `הצורה האבטיפוסית הדינמית שדרכה הבין גתה את אחדות הצומח: כל איברי הפרח הם גלגולים של איבר בסיסי אחד הנע בין התרחבות להתכווצות.` }
+  ];
+
+  // --- PERSISTENT STATE ---
+  let appState = {
+    completedLessons: [],
+    notes: { 1: ``, 2: ``, 3: ``, 4: ``, 5: `` },
+    lastPromStage: 0,
+    lastMeisterLens: `both`,
+    lastDivanMotif: 0,
+    lastFaustStage: 1,
+    lastColorWedge: 0,
+    lastPlantStage: 1
+  };
+
+  let saveTimer = null;
+
+  async function persistState() {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      try {
+        await window.notebookAppApi.setAppState(appState);
+      } catch (err) {
+        // Safe fallback if host rejects
+      }
+    }
+  }
+
+  // --- RENDERING FUNCTIONS ---
+
+  function selectTriad(key) {
+    const data = TRIAD_DATA[key];
+    const stage = document.getElementById('triad-stage');
+    if (!data || !stage) return;
+
+    const btnMap = {
+      prometheus: 'triad-btn-prom',
+      faust: 'triad-btn-faust',
+      napoleon: 'triad-btn-nap'
+    };
+    Object.keys(btnMap).forEach(function(k) {
+      const btn = document.getElementById(btnMap[k]);
+      if (btn) btn.setAttribute('aria-selected', k === key ? 'true' : 'false');
+    });
+
+    stage.innerHTML =
+      `<h4 style="font-size:1.2rem; color:var(--primary); margin-bottom:var(--space-xs);">${data.title}</h4>` +
+      `<div style="font-family:var(--font-label); font-size:var(--label-size); color:var(--secondary); margin-bottom:var(--space-sm);">${data.subtitle}</div>` +
+      `<p style="margin:0; color:var(--on-surface);">${data.body}</p>`;
+  }
+
+  function selectPromStage(idx) {
+    const item = PROM_STAGES[idx];
+    const stage = document.getElementById('prom-stage');
+    if (!item || !stage) return;
+
+    for (let i = 0; i < PROM_STAGES.length; i++) {
+      const btn = document.getElementById('prom-btn-' + i);
+      if (btn) btn.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    }
+
+    appState.lastPromStage = idx;
+    stage.innerHTML =
+      `<h4 style="font-size:1.2rem; color:var(--primary); margin-bottom:var(--space-sm);">${item.heading}</h4>` +
+      `<blockquote class="verse" style="margin:var(--space-sm) 0 var(--space-md); max-width:none;">${item.quote}</blockquote>` +
+      `<p style="margin:0; color:var(--on-surface);">${item.analysis}</p>`;
+    persistState();
+  }
+
+  function setMeisterLens(mode) {
+    const wrap = document.getElementById('meister-table-wrap');
+    if (!wrap) return;
+
+    const modes = ['classic', 'ironic', 'both'];
+    modes.forEach(function(m) {
+      const btn = document.getElementById('lens-btn-' + m);
+      if (btn) {
+        if (m === mode) btn.classList.add('btn-active');
+        else btn.classList.remove('btn-active');
+      }
+    });
+
+    appState.lastMeisterLens = mode;
+    let html = `<table class="sonnet-table"><thead><tr><th>תחנה ביצירה</th>`;
+    if (mode === 'classic' || mode === 'both') html += `<th>הקריאה הקלאסית (רומן חניכה)</th>`;
+    if (mode === 'ironic' || mode === 'both') html += `<th>הקריאה הביקורתית (אירוניה ומקריות)</th>`;
+    html += `</tr></thead><tbody>`;
+
+    MEISTER_ROWS.forEach(function(row) {
+      html += `<tr><td><strong>${row.milestone}</strong></td>`;
+      if (mode === 'classic' || mode === 'both') html += `<td>${row.classic}</td>`;
+      if (mode === 'ironic' || mode === 'both') html += `<td style="color:var(--primary);">${row.ironic}</td>`;
+      html += `</tr>`;
+    });
+
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+    persistState();
+  }
+
+  function selectDivanMotif(idx) {
+    const motif = DIVAN_MOTIFS[idx];
+    const stage = document.getElementById('divan-stage');
+    if (!motif || !stage) return;
+
+    for (let i = 0; i < DIVAN_MOTIFS.length; i++) {
+      const btn = document.getElementById('divan-btn-' + i);
+      if (btn) btn.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    }
+
+    appState.lastDivanMotif = idx;
+    stage.innerHTML =
+      `<h4 style="font-size:1.2rem; color:var(--primary); margin-bottom:var(--space-md);">${motif.title}</h4>` +
+      `<div class="stage-grid-2">` +
+        `<div style="padding-inline-end:var(--space-md); border-inline-end:1px solid var(--outline-variant);">` +
+          `<div class="kicker">הקול הפרסי · חאפז משיראז</div>` +
+          `<p style="margin:0; color:var(--on-surface-variant);">${motif.persian}</p>` +
+        `</div>` +
+        `<div>` +
+          `<div class="kicker" style="color:var(--secondary);">ההד הגתהיאני · הדיוואן בוויימאר</div>` +
+          `<p style="margin:0; color:var(--on-surface);">${motif.goethe}</p>` +
+        `</div>` +
+      `</div>`;
+    persistState();
+  }
+
+  function updateFaustFromSlider(val) {
+    const num = parseInt(val, 10);
+    setFaustStage(num);
+  }
+
+  function setFaustStage(step) {
+    const idx = step - 1;
+    const item = FAUST_STAGES[idx];
+    const stage = document.getElementById('faust-stage');
+    const slider = document.getElementById('faust-slider');
+    if (!item || !stage) return;
+
+    if (slider && parseInt(slider.value, 10) !== step) {
+      slider.value = String(step);
+    }
+
+    for (let i = 1; i <= FAUST_STAGES.length; i++) {
+      const btn = document.getElementById('faust-btn-' + i);
+      if (btn) {
+        if (i === step) btn.classList.add('btn-active');
+        else btn.classList.remove('btn-active');
+      }
+    }
+
+    appState.lastFaustStage = step;
+    stage.innerHTML =
+      `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">` +
+        `<h4 style="font-size:1.2rem; color:var(--primary);">${item.title}</h4>` +
+        `<span class="tag">${item.tension}</span>` +
+      `</div>` +
+      `<blockquote class="verse" style="margin:var(--space-sm) 0 var(--space-md); max-width:none;">${item.quote}</blockquote>` +
+      `<p style="margin:0; color:var(--on-surface);">${item.text}</p>`;
+    persistState();
+  }
+
+  function handleWedgeKey(event, idx) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      selectColorWedge(idx);
+    }
+  }
+
+  function selectColorWedge(idx) {
+    const info = COLOR_WHEEL_DATA[idx];
+    const stage = document.getElementById('color-stage');
+    if (!info || !stage) return;
+
+    for (let i = 0; i < COLOR_WHEEL_DATA.length; i++) {
+      const wedge = document.getElementById('wedge-' + i);
+      const btn = document.getElementById('col-btn-' + i);
+      if (wedge) {
+        if (i === idx) wedge.classList.add('selected-wedge');
+        else wedge.classList.remove('selected-wedge');
+      }
+      if (btn) {
+        if (i === idx) btn.classList.add('btn-active');
+        else btn.classList.remove('btn-active');
+      }
+    }
+
+    appState.lastColorWedge = idx;
+    stage.innerHTML =
+      `<div class="kicker">${info.polarity}</div>` +
+      `<h4 style="font-size:1.25rem; color:var(--on-surface); margin-bottom:var(--space-sm);">${info.name}</h4>` +
+      `<p style="margin:0 0 var(--space-md); color:var(--on-surface);">${info.goetheDesc}</p>` +
+      `<div style="border-top:1px solid var(--outline-variant); padding-top:var(--space-sm); font-family:var(--font-label); font-size:var(--label-size); color:var(--secondary);">` +
+        `<strong>צבע משלים שהעין יוצרת מעצמה:</strong> ${info.complement}` +
+      `</div>`;
+    persistState();
+  }
+
+  function updatePlantFromSlider(val) {
+    const num = parseInt(val, 10);
+    setPlantStage(num);
+  }
+
+  function renderBotanySvg(step) {
+    const svg = document.getElementById('botany-svg');
+    if (!svg) return;
+    let body = `<line x1="20" y1="196" x2="240" y2="196" stroke="var(--outline)" stroke-width="1.5"/>`;
+
+    if (step === 1) {
+      // Seed
+      body += `<ellipse cx="130" cy="176" rx="18" ry="12" fill="var(--surface-container-high)" stroke="var(--primary)" stroke-width="2"/>` +
+              `<path d="M 130 164 Q 134 148 144 142" fill="none" stroke="var(--secondary)" stroke-width="2.5"/>`;
+    } else if (step === 2) {
+      // Stem & leaves (Expansion)
+      body += `<path d="M 130 196 L 130 74" stroke="var(--secondary)" stroke-width="3"/>` +
+              `<path d="M 130 155 Q 75 135 65 110 Q 95 105 130 140" fill="var(--secondary)" opacity="0.85"/>` +
+              `<path d="M 130 135 Q 185 115 195 90 Q 165 85 130 120" fill="var(--secondary)" opacity="0.85"/>` +
+              `<path d="M 130 95 Q 92 75 88 55 Q 114 55 130 82" fill="var(--secondary)" opacity="0.7"/>`;
+    } else if (step === 3) {
+      // Calyx (Contraction)
+      body += `<path d="M 130 196 L 130 92" stroke="var(--secondary)" stroke-width="3"/>` +
+              `<path d="M 130 155 Q 90 142 84 128 Q 108 125 130 144" fill="var(--secondary)" opacity="0.75"/>` +
+              `<path d="M 130 96 Q 112 76 118 58 Q 130 72 130 92" fill="var(--secondary)"/>` +
+              `<path d="M 130 96 Q 148 76 142 58 Q 130 72 130 92" fill="var(--secondary)"/>` +
+              `<circle cx="130" cy="68" r="10" fill="var(--primary)" opacity="0.85"/>`;
+    } else if (step === 4) {
+      // Corolla / Petals (Delicate expansion)
+      body += `<path d="M 130 196 L 130 100" stroke="var(--secondary)" stroke-width="3"/>` +
+              `<path d="M 130 100 Q 82 70 86 38 Q 114 48 130 92" fill="var(--primary)" opacity="0.82"/>` +
+              `<path d="M 130 100 Q 178 70 174 38 Q 146 48 130 92" fill="var(--primary)" opacity="0.82"/>` +
+              `<path d="M 130 100 Q 108 32 130 22 Q 152 32 130 100" fill="var(--primary)"/>` +
+              `<path d="M 130 104 Q 108 92 106 82" fill="none" stroke="var(--secondary)" stroke-width="2.5"/>` +
+              `<path d="M 130 104 Q 152 92 154 82" fill="none" stroke="var(--secondary)" stroke-width="2.5"/>`;
+    } else if (step === 5) {
+      // Stamens / Pistil (Highest refinement & contraction)
+      body += `<path d="M 130 196 L 130 95" stroke="var(--secondary)" stroke-width="2.5"/>` +
+              `<path d="M 130 95 Q 92 75 94 46" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="3 2"/>` +
+              `<path d="M 130 95 Q 168 75 166 46" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="3 2"/>` +
+              `<line x1="130" y1="95" x2="112" y2="48" stroke="var(--outline)" stroke-width="2"/>` +
+              `<line x1="130" y1="95" x2="148" y2="48" stroke="var(--outline)" stroke-width="2"/>` +
+              `<line x1="130" y1="95" x2="130" y2="38" stroke="var(--primary)" stroke-width="2.5"/>` +
+              `<circle cx="112" cy="46" r="4" fill="var(--wheel-yellow)"/>` +
+              `<circle cx="148" cy="46" r="4" fill="var(--wheel-yellow)"/>` +
+              `<circle cx="130" cy="36" r="5" fill="var(--primary)"/>`;
+    } else {
+      // Fruit & new seed
+      body += `<path d="M 130 196 L 130 108" stroke="var(--secondary)" stroke-width="3"/>` +
+              `<ellipse cx="130" cy="76" rx="28" ry="34" fill="var(--wheel-orange)" opacity="0.28" stroke="var(--primary)" stroke-width="2"/>` +
+              `<ellipse cx="130" cy="76" rx="10" ry="14" fill="var(--primary)"/>` +
+              `<circle cx="130" cy="76" r="4" fill="var(--background)"/>`;
+    }
+
+    svg.innerHTML = body;
+  }
+
+  function setPlantStage(step) {
+    const idx = step - 1;
+    const item = PLANT_STAGES[idx];
+    const stage = document.getElementById('plant-stage');
+    const slider = document.getElementById('plant-slider');
+    if (!item || !stage) return;
+
+    if (slider && parseInt(slider.value, 10) !== step) {
+      slider.value = String(step);
+    }
+
+    for (let i = 1; i <= PLANT_STAGES.length; i++) {
+      const btn = document.getElementById('plant-btn-' + i);
+      if (btn) {
+        if (i === step) btn.classList.add('btn-active');
+        else btn.classList.remove('btn-active');
+      }
+    }
+
+    appState.lastPlantStage = step;
+    renderBotanySvg(step);
+    stage.innerHTML =
+      `<div class="kicker">${item.rhythm}</div>` +
+      `<h4 style="font-size:1.15rem; color:var(--on-surface); margin-bottom:var(--space-xs);">${item.name}</h4>` +
+      `<p style="margin:0; color:var(--on-surface-variant);">${item.desc}</p>`;
+    persistState();
+  }
+
+  function filterGlossary(lessonFilter) {
+    const grid = document.getElementById('glossary-grid');
+    if (!grid) return;
+
+    const filterKeys = ['all', '1', '2', '3', '4', '5'];
+    filterKeys.forEach(function(k) {
+      const btn = document.getElementById('gloss-btn-' + k);
+      if (btn) {
+        if (k === lessonFilter) btn.classList.add('btn-active');
+        else btn.classList.remove('btn-active');
+      }
+    });
+
+    const filtered = lessonFilter === 'all'
+      ? GLOSSARY_ITEMS
+      : GLOSSARY_ITEMS.filter(function(item) { return item.lesson === lessonFilter; });
+
+    grid.innerHTML = filtered.map(function(item) {
+      return (
+        `<article class="glossary-card">` +
+          `<div class="glossary-meta">${item.meta}</div>` +
+          `<h3 class="glossary-term">${item.term}</h3>` +
+          `<p class="glossary-def">${item.def}</p>` +
+        `</article>`
+      );
+    }).join('');
+  }
+
+  // --- SEMINAR NOTEBOOK & PROGRESS ---
+
+  function toggleHint(id, btn) {
+    const drawer = document.getElementById(id);
+    if (!drawer || !btn) return;
+    const isHidden = drawer.classList.contains('hidden-el');
+    if (isHidden) {
+      drawer.classList.remove('hidden-el');
+      btn.textContent = `הסתר כיוון למחשבה`;
+    } else {
+      drawer.classList.add('hidden-el');
+      btn.textContent = `הצג כיוון למחשבה`;
+    }
+  }
+
+  function scheduleNoteSave(lessonNum) {
+    const textarea = document.getElementById('note-lesson-' + lessonNum);
+    const status = document.getElementById('status-lesson-' + lessonNum);
+    if (!textarea) return;
+
+    appState.notes[lessonNum] = textarea.value;
+    if (status) status.textContent = `שומר...`;
+
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function() {
+      persistState();
+      updateProgressUI();
+      if (status) status.textContent = `נשמר במחברת הסמינר`;
+    }, 350);
+  }
+
+  function toggleLessonComplete(lessonNum) {
+    const idx = appState.completedLessons.indexOf(lessonNum);
+    if (idx === -1) {
+      appState.completedLessons.push(lessonNum);
+    } else {
+      appState.completedLessons.splice(idx, 1);
+    }
+    updateProgressUI();
+    persistState();
+  }
+
+  function updateProgressUI() {
+    const count = appState.completedLessons.length;
+    const label = document.getElementById('progress-label');
+    const fill = document.getElementById('progress-fill');
+    const track = document.getElementById('progress-track');
+
+    if (label) label.textContent = `${count} מתוך 5 שיעורים הושלמו`;
+    if (fill) fill.style.width = `${(count / 5) * 100}%`;
+    if (track) track.setAttribute('aria-valuenow', String(count));
+
+    for (let i = 1; i <= 5; i++) {
+      const done = appState.completedLessons.indexOf(i) !== -1;
+      const badge = document.getElementById('badge-lesson-' + i);
+      const btn = document.getElementById('complete-btn-' + i);
+      const textarea = document.getElementById('note-lesson-' + i);
+
+      if (badge) {
+        badge.textContent = done ? `שיעור הושלם` : `טרם הושלם`;
+        if (done) badge.classList.add('tag-completed');
+        else badge.classList.remove('tag-completed');
+      }
+      if (btn) {
+        btn.textContent = done ? `בטל סימון השלמה` : `סמן שיעור ${['א׳','ב׳','ג׳','ד׳','ה׳'][i-1]} כהושלם`;
+      }
+      if (textarea && textarea.value !== (appState.notes[i] || ``)) {
+        textarea.value = appState.notes[i] || ``;
+      }
+    }
+
+    let noteCount = 0;
+    for (let j = 1; j <= 5; j++) {
+      if ((appState.notes[j] || ``).trim().length > 0) noteCount++;
+    }
+    const summaryTag = document.getElementById('summary-count-tag');
+    const summaryDesc = document.getElementById('summary-state-desc');
+    if (summaryTag) summaryTag.textContent = `${noteCount} הערות שמורות`;
+    if (summaryDesc) {
+      if (count === 0 && noteCount === 0) {
+        summaryDesc.textContent = `טרם סימנתם שיעורים כהושלמו או שמרתם הערות. ניתן לסמן כל שיעור, להשיב על שאלות הדיון במחברת, ולייצא את סיכומכם בכל עת.`;
+      } else {
+        summaryDesc.textContent = `השלמתם ${count} מתוך 5 שיעורים ושמרתם הערות ב-${noteCount} שיעורים. ההתקדמות והערותיכם שמורות אוטומטית.`;
+      }
+    }
+  }
+
+  function exportSeminarNotes() {
+    const status = document.getElementById('export-status');
+    const titles = [
+      `שיעור א׳: פרומתאוס ונפוליאון — הכוח הדימוני והמרד`,
+      `שיעור ב׳: וילהלם מייסטר ורומן החניכה`,
+      `שיעור ג׳: הדיוואן המערב-מזרחי ושירת חאפז`,
+      `שיעור ד׳: פאוסט — מדע, אלכימיה ומפיסטופלס`,
+      `שיעור ה׳: המדע הגתהיאני האלטרנטיבי`
+    ];
+    let lines = [
+      `מחברת סמינר — גתה: משורר, מדען, פילוסוף`,
+      `==================================================`,
+      `התקדמות: ${appState.completedLessons.length} מתוך 5 שיעורים הושלמו`,
+      ``
+    ];
+    for (let i = 1; i <= 5; i++) {
+      const done = appState.completedLessons.indexOf(i) !== -1 ? `[הושלם]` : `[פתוח]`;
+      const note = (appState.notes[i] || ``).trim() || `(לא הוזנו הערות)`;
+      lines.push(`${titles[i-1]} ${done}`);
+      lines.push(`הערות: ${note}`);
+      lines.push(`--------------------------------------------------`);
+    }
+    const content = lines.join('\n');
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+      window.notebookAppApi.triggerFileDownload({
+        content: content,
+        contentType: 'text/plain',
+        encoding: 'UTF-8',
+        filename: 'goethe-seminar-notes.txt'
+      });
+      if (status) status.textContent = `קובץ הסיכום נוצר והורד בהצלחה.`;
+    } else {
+      if (status) status.textContent = `ממשק ההורדה אינו זמין בסביבה מקומית זו.`;
+    }
+  }
+
+  function resetAllProgress(btn) {
+    if (!btn) return;
+    if (btn.dataset.armed !== 'true') {
+      btn.dataset.armed = 'true';
+      btn.textContent = `לחץ שוב לאישור איפוס מלא`;
+      setTimeout(function() {
+        if (btn.dataset.armed === 'true') {
+          btn.dataset.armed = 'false';
+          btn.textContent = `אפס התקדמות והערות`;
+        }
+      }, 4500);
+      return;
+    }
+
+    btn.dataset.armed = 'false';
+    btn.textContent = `אפס התקדמות והערות`;
+    appState.completedLessons = [];
+    appState.notes = { 1: ``, 2: ``, 3: ``, 4: ``, 5: `` };
+
+    for (let i = 1; i <= 5; i++) {
+      const ta = document.getElementById('note-lesson-' + i);
+      const st = document.getElementById('status-lesson-' + i);
+      if (ta) ta.value = ``;
+      if (st) st.textContent = ``;
+    }
+
+    updateProgressUI();
+    persistState();
+    const exp = document.getElementById('export-status');
+    if (exp) exp.textContent = `ההתקדמות והערות הסמינר אופסו.`;
+  }
+
+  // --- SCROLL REVEAL ---
+  function initScrollReveal() {
+    const sections = document.querySelectorAll('.reveal-section');
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach(function(sec) { sec.classList.add('is-visible'); });
+      return;
+    }
+    const observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    sections.forEach(function(sec) { observer.observe(sec); });
+  }
+
+  // --- INITIALIZATION ---
+  async function initArtifact() {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === 'object') {
+          if (Array.isArray(saved.completedLessons)) appState.completedLessons = saved.completedLessons;
+          if (saved.notes && typeof saved.notes === 'object') appState.notes = Object.assign(appState.notes, saved.notes);
+          if (typeof saved.lastPromStage === 'number') appState.lastPromStage = saved.lastPromStage;
+          if (typeof saved.lastMeisterLens === 'string') appState.lastMeisterLens = saved.lastMeisterLens;
+          if (typeof saved.lastDivanMotif === 'number') appState.lastDivanMotif = saved.lastDivanMotif;
+          if (typeof saved.lastFaustStage === 'number') appState.lastFaustStage = saved.lastFaustStage;
+          if (typeof saved.lastColorWedge === 'number') appState.lastColorWedge = saved.lastColorWedge;
+          if (typeof saved.lastPlantStage === 'number') appState.lastPlantStage = saved.lastPlantStage;
+        }
+      } catch (e) {
+        // Proceed with defaults
+      }
+    }
+
+    selectTriad('prometheus');
+    selectPromStage(appState.lastPromStage);
+    setMeisterLens(appState.lastMeisterLens);
+    selectDivanMotif(appState.lastDivanMotif);
+    setFaustStage(appState.lastFaustStage);
+    selectColorWedge(appState.lastColorWedge);
+    setPlantStage(appState.lastPlantStage);
+    filterGlossary('all');
+    updateProgressUI();
+    initScrollReveal();
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initArtifact);
+</script>
+</body>
+</html>
