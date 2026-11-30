@@ -200,6 +200,33 @@
     "image": [],
     "video": []
    }
+  },
+  {
+   "id": "johann-wolfgang-von-goethe",
+   "name": "יוהאן וולפגנג פון גתה",
+   "name_en": "Johann Wolfgang von Goethe",
+   "dates": "",
+   "role": "",
+   "role_en": "",
+   "bio": "",
+   "bio_en": "",
+   "wiki": "",
+   "wiki_en": "",
+   "links": "",
+   "links_en": "",
+   "pages_intro": "",
+   "pages_intro_en": "",
+   "portrait": null,
+   "order": "",
+   "link": "teachers/johann-wolfgang-von-goethe/index.html",
+   "link_en": "teachers/johann-wolfgang-von-goethe/index.en.html",
+   "files": {
+    "pdf": [],
+    "audio": [],
+    "html": [],
+    "image": [],
+    "video": []
+   }
   }
  ]
 }

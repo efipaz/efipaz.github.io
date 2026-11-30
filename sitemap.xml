@@ -129,6 +129,16 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/teachers/demello/"/>
   </url>
   <url>
+    <loc>https://www.efipaz.com/teachers/johann-wolfgang-von-goethe/</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/teachers/johann-wolfgang-von-goethe/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/teachers/johann-wolfgang-von-goethe/index.en.html"/>
+  </url>
+  <url>
+    <loc>https://www.efipaz.com/teachers/johann-wolfgang-von-goethe/index.en.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/teachers/johann-wolfgang-von-goethe/index.en.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/teachers/johann-wolfgang-von-goethe/"/>
+  </url>
+  <url>
     <loc>https://www.efipaz.com/teachers/krishnamurti/</loc>
     <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/teachers/krishnamurti/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/teachers/krishnamurti/index.en.html"/>
