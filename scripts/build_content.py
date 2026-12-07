@@ -14,7 +14,7 @@ Principles
 What it does
   books/ and transcripts/   PDF cover from page 1, doc/docx/odt/rtf/mht -> PDF via LibreOffice,
                             optional <name>.txt sidecar (title / description / title_en / description_en)
-  travel/<folder>/          any folder with photos or videos becomes a gallery:
+  travel/<folder>/          any folder with photos or videos becomes a gallery (a folder inside it = a gallery inside it):
                             thumbnails, HEIC -> JPG, video posters, index.html + index.en.html,
                             optional info.txt (title / description / ...). A folder with only
                             cover.* is a "coming soon" card.
@@ -914,10 +914,11 @@ def build_books() -> None:
 
 # ----------------------------------------------------------------------------- galleries
 
-def gallery_media(folder: Path) -> tuple[list[Path], list[Path]]:
-    """Images and videos in a gallery folder (recursive, skipping thumbs/ and HEIC with a JPG sibling)."""
+def gallery_media(folder: Path, recursive: bool = True) -> tuple[list[Path], list[Path]]:
+    """Images and videos in a gallery folder (skipping thumbs/ and HEIC with a JPG sibling).
+    Generated galleries pass recursive=False: their sub-folders are galleries of their own."""
     images, videos = [], []
-    for p in sorted(folder.rglob("*")):
+    for p in sorted(folder.rglob("*") if recursive else folder.iterdir()):
         if not p.is_file() or "thumbs" in p.relative_to(folder).parts or p.name.startswith("."):
             continue
         ext = p.suffix.lower()
@@ -1050,7 +1051,7 @@ def find_cover(folder: Path, info: dict, images: list[Path]) -> Path | None:
 
 def gallery_page(g: dict, lang: str) -> str:
     folder = Path(g["folder"])
-    depth = 2
+    depth = len(folder.relative_to(ROOT).parts)
     rp = chrome.root_prefix(depth)
     title = g["title_en"] if lang == "en" and g["title_en"] else g["title"]
     desc = g["description_en"] if lang == "en" and g["description_en"] else ("" if lang == "en" else g["description"])
@@ -1059,10 +1060,14 @@ def gallery_page(g: dict, lang: str) -> str:
         count = f"{n_img} photos" + (f" · {n_vid} videos" if n_vid else "")
         crumb_home, back = "Travel", "Back to all galleries"
         vids_title, dl = "Videos", "Download"
+        if g["_children"]:
+            count = gallery_count(g, lang)
     else:
         count = f"{n_img} צילומים" + (f" · {n_vid} סרטונים" if n_vid else "")
         crumb_home, back = "מסעות", "חזרה לכל הגלריות"
         vids_title, dl = "סרטונים", "להורדה"
+        if g["_children"]:
+            count = gallery_count(g, lang)
     items = []
     for img in g["_images"]:
         thumb = g["_thumb_of"].get(img)
@@ -1093,27 +1098,56 @@ def gallery_page(g: dict, lang: str) -> str:
       </div>
     </section>"""
     lr = chrome.lang_root(lang, depth)
-    body = f"""    {MARKER}
-    <div class="page-header">
+    page_name = "index.en.html" if lang == "en" else "index.html"
+    # a gallery inside another gallery: the trail and the back button lead to the gallery above it
+    crumbs, back_href = "", f"{lr}travel.html#photography"
+    ancestors, a = [], g.get("_parent")
+    while a:
+        ancestors.append(a)
+        a = a.get("_parent")
+    for i, a in enumerate(ancestors):
+        a_title = a["title_en"] if lang == "en" and a["title_en"] else a["title"]
+        crumbs = f' / <a href="{"../" * (i + 1)}{page_name}">{esc(a_title)}</a>' + crumbs
+    if ancestors:
+        back_href = f"../{page_name}"
+        a_title = ancestors[0]["title_en"] if lang == "en" and ancestors[0]["title_en"] else ancestors[0]["title"]
+        back = f"Back to {a_title}" if lang == "en" else f"חזרה אל {a_title}"
+    subs_html = ""
+    if g["_children"]:
+        cards = "\n".join(gallery_card(c, lang, depth) for c in g["_children"])
+        subs_html = f"""
+    <section class="section">
       <div class="container">
-        <nav class="breadcrumb" aria-label="breadcrumb"><a href="{lr}travel.html">{crumb_home}</a> / {esc(title)}</nav>
-        <h1>{esc(title)}</h1>
-        <p class="page-header__subtitle">{count}</p>
-        {f'<p class="page-header__desc">{esc(desc)}</p>' if desc else ''}
+        <div class="cards">
+{cards}
+        </div>
       </div>
-    </div>
-
+    </section>
+"""
+    photos_html = ""
+    if items or not g["_children"]:
+        photos_html = f"""
     <section class="section">
       <div class="container">
         <div class="gallery gallery--full" id="gallery">
 {chr(10).join(items)}
         </div>
       </div>
-    </section>{vids_html}
+    </section>"""
+    body = f"""    {MARKER}
+    <div class="page-header">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="breadcrumb"><a href="{lr}travel.html">{crumb_home}</a>{crumbs} / {esc(title)}</nav>
+        <h1>{esc(title)}</h1>
+        <p class="page-header__subtitle">{count}</p>
+        {f'<p class="page-header__desc">{esc(desc)}</p>' if desc else ''}
+      </div>
+    </div>
+{subs_html}{photos_html}{vids_html}
 
     <section class="section">
       <div class="container text-center">
-        <a href="{lr}travel.html#photography" class="btn">{back}</a>
+        <a href="{back_href}" class="btn">{back}</a>
       </div>
     </section>"""
     canonical = f"{rel(folder)}/" + ("index.en.html" if lang == "en" else "")
@@ -1123,6 +1157,34 @@ def gallery_page(g: dict, lang: str) -> str:
     return chrome.page(lang, depth, title, desc or count, "travel", body,
                        canonical_path=url(canonical), alt_path=url(alt), alt_url=alt_url, og_image=url(og) if og else None,
                        extra_scripts=f'  <script src="{chrome.asset_url(depth, "assets/js/gallery.js")}"></script>')
+
+
+def gallery_total(g: dict) -> int:
+    return g["imageCount"] + sum(gallery_total(c) for c in g["_children"])
+
+
+def gallery_count(g: dict, lang: str) -> str:
+    """'12 photos', or '2 galleries · 55 photos' for a gallery that holds other galleries."""
+    n = gallery_total(g)
+    photos = f"{n} photos" if lang == "en" else f"{n} צילומים"
+    k = sum(1 for c in g["_children"] if not c["placeholder"])   # "coming soon" cards are not galleries yet
+    if not k:
+        return photos
+    return (f"{k} galleries" if lang == "en" else f"{k} גלריות") + " · " + photos
+
+
+def gallery_public(g: dict) -> dict:
+    """The manifest entry of a gallery (sub-galleries, if any, under 'children')."""
+    out = {k: v for k, v in g.items() if not k.startswith("_") and k != "folder"}
+    if g["_children"]:
+        out["children"] = [gallery_public(c) for c in g["_children"]]
+    return out
+
+
+def gallery_sort_key(g: dict):
+    o = g["order"]
+    has_order = bool(re.match(r"^-?\d+(\.\d+)?$", o or ""))
+    return (1 if g["placeholder"] else 0, 0 if has_order else 1, float(o) if has_order else 0, g["date"] and -int(g["date"].replace("-", "")) or 0, g["title"])
 
 
 def gallery_card(g: dict, lang: str, depth: int) -> str:
@@ -1141,8 +1203,7 @@ def gallery_card(g: dict, lang: str, depth: int) -> str:
         <span class="card__link card__link--plain">{soon}</span>
       </div>
     </div>"""
-    n = g["imageCount"]
-    count = (f"{n} photos" if lang == "en" else f"{n} צילומים")
+    count = gallery_count(g, lang)
     link_text = "View gallery" if lang == "en" else "לגלריה"
     href = rp + url(g["link"] if lang == "he" else g["link_en"])
     return f"""    <a href="{href}" class="card">
@@ -1155,103 +1216,138 @@ def gallery_card(g: dict, lang: str, depth: int) -> str:
     </a>"""
 
 
+def build_gallery(folder: Path) -> dict | None:
+    """Thumbnails, pages and the manifest entry of one gallery folder (and, first, of the
+    galleries inside it). None when the folder is not a gallery."""
+    info = load_info(folder)
+    if str(info.get("hidden", "")).strip().lower() in ("1", "true", "yes", "כן"):
+        return None
+    manual = is_manual_gallery(folder)
+    children: list[dict] = []
+    if manual:
+        images, videos = gallery_media((folder / "pictures") if (folder / "pictures").is_dir() else folder)
+    else:
+        # every sub-folder is a gallery of its own, shown as a card on this gallery's page
+        for sub in sorted(d for d in folder.iterdir() if d.is_dir() and d.name != "thumbs" and not d.name.startswith(".")):
+            try:
+                c = build_gallery(sub)
+            except Exception as e:  # noqa: BLE001
+                report("error", f"לא הצלחתי לבנות את הגלריה {rel(sub)}: {e}", rel(sub))
+                c = None
+            if c:
+                children.append(c)
+        children.sort(key=gallery_sort_key)
+        images, videos = gallery_media(folder, recursive=False)
+    cover = find_cover(folder, info, images)
+    if cover is None and children:
+        first = next((c for c in children if c["cover"]), None)
+        cover = ROOT / first["cover"] if first else None
+    placeholder = not manual and not images and not videos and not children and cover is not None
+    if manual and not images and not videos:
+        return None  # a hand-written page that is not a gallery (e.g. a redirect stub)
+    if not manual and not images and not videos and not children and cover is None:
+        remove_generated(folder)
+        if folder.name not in ("thumbs",):
+            # What else is in there? Ignore metadata, dotfiles, thumbs/ and our own generated pages
+            # (in --dry-run remove_generated() leaves them in place).
+            others = [p for p in folder.iterdir()
+                      if p.is_file() and not p.name.startswith(".") and p.suffix.lower() not in (".txt",)
+                      and p.name != "info.json"
+                      and p.suffix.lower() not in IMAGE_EXT | VIDEO_EXT | HEIC_EXT  # unreadable media: reported by gallery_media()
+                      and not (p.name in ("index.html", "index.en.html")
+                               and MARKER in p.read_text(encoding="utf-8", errors="replace"))]
+            has_meta = (folder / "info.txt").exists() or (folder / "info.json").exists()
+            if others:
+                names = ", ".join(p.name for p in others[:5]) + (" ועוד" if len(others) > 5 else "")
+                report("warn", f"בתיקייה {rel(folder)} יש קבצים שאינם תמונות או סרטונים ({names}), "
+                               f"ולכן היא עדיין לא גלריה. (תמונות: jpg/png/heic, סרטונים: mp4)", rel(folder))
+            elif has_meta:
+                title = info.get("title") or clean_name(folder.name)
+                report("ok", f"הגלריה '{title}' נוצרה ומחכה לתמונות. להעלות אותן דרך לוח הבקרה ← "
+                             f"גלריה חדשה ← 2. להעלות תמונות", rel(folder))
+        return None
+    thumbs = folder / "thumbs"
+    if manual:
+        thin_manual_gallery(folder, images)
+    thumb_of: dict[Path, Path] = {}
+    if not manual:
+        for img in images:
+            thumb_of[img] = thumbs / thumb_name(img, folder)
+            make_thumb(img, thumb_of[img])
+        for v in videos:
+            thumb_of[v] = thumbs / thumb_name(v, folder)
+            video_poster(v, thumb_of[v])
+    cover_thumb = None
+    if cover is not None:
+        cover_thumb = thumbs / f"cover.{file_sig(cover)[:6]}.jpg"
+        make_thumb(cover, cover_thumb)
+        if not cover_thumb.exists():
+            cover_thumb = None
+    if not manual and thumbs.exists() and not DRY_RUN:
+        # drop thumbs of deleted or replaced media
+        keep = {t.name for t in thumb_of.values()} | ({cover_thumb.name} if cover_thumb else set())
+        for t in thumbs.iterdir():
+            if t.name not in keep:
+                t.unlink()
+                CHANGED.append(rel(t))
+    date = exif_datetime(images[0]) if images else (exif_datetime(cover) if cover else None)
+    if images:
+        dates = [d for d in (exif_datetime(i) for i in images[:5]) if d]
+        date = max(dates) if dates else date
+    if not date and children:
+        date = max((c["date"] for c in children), default="")
+    g = {
+        "id": folder.relative_to(TRAVEL_DIR).as_posix(),
+        "folder": str(folder),
+        "title": info.get("title") or clean_name(folder.name),
+        "title_en": info.get("title_en") or (clean_name(folder.name) if re.match(r"^[\x00-\x7f]+$", folder.name) else ""),
+        "description": info.get("description") or "",
+        "description_en": info.get("description_en") or "",
+        "cover": rel(cover) if cover else None,
+        "cover_thumb": rel(cover_thumb) if cover_thumb else None,
+        "imageCount": len(images),
+        "videoCount": len(videos),
+        "date": date or "",
+        "order": info.get("order") or "",
+        "manual": manual,
+        "placeholder": placeholder,
+        "link": f"{rel(folder)}/index.html",
+        "link_en": f"{rel(folder)}/" + ("index.en.html" if (folder / "index.en.html").exists() or not manual else "index.html"),
+        "_images": images,
+        "_videos": videos,
+        "_thumb_of": thumb_of,
+        "_children": children,
+    }
+    for c in children:
+        c["_parent"] = g
+    if placeholder:
+        remove_generated(folder, keep_thumbs=True)
+    return g
+
+
+def write_gallery_pages(g: dict) -> None:
+    """Pages of a gallery and of the galleries inside it. A separate pass, after the whole tree
+    is known: a page links up to the galleries above it."""
+    if not g["manual"] and not g["placeholder"]:
+        folder = Path(g["folder"])
+        write_text(folder / "index.html", gallery_page(g, "he"))
+        write_text(folder / "index.en.html", gallery_page(g, "en"))
+    for c in g["_children"]:
+        write_gallery_pages(c)
+
+
+
 def build_galleries() -> None:
     if not TRAVEL_DIR.exists():
         return
     galleries: list[dict] = []
     for folder in sorted(p for p in TRAVEL_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        info = load_info(folder)
-        if str(info.get("hidden", "")).strip().lower() in ("1", "true", "yes", "כן"):
-            continue
-        manual = is_manual_gallery(folder)
-        images, videos = gallery_media((folder / "pictures") if manual and (folder / "pictures").is_dir() else folder)
-        cover = find_cover(folder, info, images)
-        placeholder = not manual and not images and not videos and cover is not None
-        if manual and not images and not videos:
-            continue  # a hand-written page that is not a gallery (e.g. a redirect stub)
-        if not manual and not images and not videos and cover is None:
-            remove_generated(folder)
-            if folder.name not in ("thumbs",):
-                # What else is in there? Ignore metadata, dotfiles, thumbs/ and our own generated pages
-                # (in --dry-run remove_generated() leaves them in place).
-                others = [p for p in folder.iterdir()
-                          if p.is_file() and not p.name.startswith(".") and p.suffix.lower() not in (".txt",)
-                          and p.name != "info.json"
-                          and p.suffix.lower() not in IMAGE_EXT | VIDEO_EXT | HEIC_EXT  # unreadable media: reported by gallery_media()
-                          and not (p.name in ("index.html", "index.en.html")
-                                   and MARKER in p.read_text(encoding="utf-8", errors="replace"))]
-                has_meta = (folder / "info.txt").exists() or (folder / "info.json").exists()
-                if others:
-                    names = ", ".join(p.name for p in others[:5]) + (" ועוד" if len(others) > 5 else "")
-                    report("warn", f"בתיקייה travel/{folder.name} יש קבצים שאינם תמונות או סרטונים ({names}), "
-                                   f"ולכן היא עדיין לא גלריה. (תמונות: jpg/png/heic, סרטונים: mp4)", rel(folder))
-                elif has_meta:
-                    title = info.get("title") or clean_name(folder.name)
-                    report("ok", f"הגלריה '{title}' נוצרה ומחכה לתמונות. להעלות אותן דרך לוח הבקרה ← "
-                                 f"גלריה חדשה ← 2. להעלות תמונות", rel(folder))
-            continue
-        thumbs = folder / "thumbs"
-        if manual:
-            thin_manual_gallery(folder, images)
-        thumb_of: dict[Path, Path] = {}
-        if not manual:
-            for img in images:
-                thumb_of[img] = thumbs / thumb_name(img, folder)
-                make_thumb(img, thumb_of[img])
-            for v in videos:
-                thumb_of[v] = thumbs / thumb_name(v, folder)
-                video_poster(v, thumb_of[v])
-        cover_thumb = None
-        if cover is not None:
-            cover_thumb = thumbs / f"cover.{file_sig(cover)[:6]}.jpg"
-            make_thumb(cover, cover_thumb)
-            if not cover_thumb.exists():
-                cover_thumb = None
-        if not manual and thumbs.exists() and not DRY_RUN:
-            # drop thumbs of deleted or replaced media
-            keep = {t.name for t in thumb_of.values()} | ({cover_thumb.name} if cover_thumb else set())
-            for t in thumbs.iterdir():
-                if t.name not in keep:
-                    t.unlink()
-                    CHANGED.append(rel(t))
-        date = exif_datetime(images[0]) if images else (exif_datetime(cover) if cover else None)
-        if images:
-            dates = [d for d in (exif_datetime(i) for i in images[:5]) if d]
-            date = max(dates) if dates else date
-        g = {
-            "id": folder.name,
-            "folder": str(folder),
-            "title": info.get("title") or clean_name(folder.name),
-            "title_en": info.get("title_en") or (clean_name(folder.name) if re.match(r"^[\x00-\x7f]+$", folder.name) else ""),
-            "description": info.get("description") or "",
-            "description_en": info.get("description_en") or "",
-            "cover": rel(cover) if cover else None,
-            "cover_thumb": rel(cover_thumb) if cover_thumb else None,
-            "imageCount": len(images),
-            "videoCount": len(videos),
-            "date": date or "",
-            "order": info.get("order") or "",
-            "manual": manual,
-            "placeholder": placeholder,
-            "link": f"{rel(folder)}/index.html",
-            "link_en": f"{rel(folder)}/" + ("index.en.html" if (folder / "index.en.html").exists() or not manual else "index.html"),
-            "_images": images,
-            "_videos": videos,
-            "_thumb_of": thumb_of,
-        }
-        if not manual and not placeholder:
-            write_text(folder / "index.html", gallery_page(g, "he"))
-            write_text(folder / "index.en.html", gallery_page(g, "en"))
-        elif placeholder:
-            remove_generated(folder, keep_thumbs=True)
-        galleries.append(g)
-
-    def sort_key(g):
-        o = g["order"]
-        has_order = bool(re.match(r"^-?\d+(\.\d+)?$", o or ""))
-        return (1 if g["placeholder"] else 0, 0 if has_order else 1, float(o) if has_order else 0, g["date"] and -int(g["date"].replace("-", "")) or 0, g["title"])
-    galleries.sort(key=sort_key)
-    public = [{k: v for k, v in g.items() if not k.startswith("_") and k != "folder"} for g in galleries]
+        g = build_gallery(folder)
+        if g:
+            write_gallery_pages(g)
+            galleries.append(g)
+    galleries.sort(key=gallery_sort_key)
+    public = [gallery_public(g) for g in galleries]
     write_json(TRAVEL_DIR / "gallery-manifest.json", {"galleries": public})
     for lang, page_path, depth in (("he", ROOT / "travel.html", 0), ("en", ROOT / "en" / "travel.html", 1)):
         cards = "\n".join(gallery_card(g, lang, depth) for g in galleries)
@@ -1730,11 +1826,14 @@ def build_sitemap() -> None:
     # English descriptions of the Hebrew-only original sites
     pages.append(("living/index.html", "en/living.html"))
     pages.append(("personal/ethics/index.html", "en/ethics.html"))
-    for folder in sorted(p for p in TRAVEL_DIR.iterdir() if p.is_dir()):
-        if (folder / "index.html").exists() and MARKER in (folder / "index.html").read_text(encoding="utf-8", errors="replace"):
-            pages.append((f"{rel(folder)}/", f"{rel(folder)}/index.en.html"))
-        elif (folder / "index.html").exists() and (folder / "info.txt").exists():
-            pages.append((f"{rel(folder)}/", None))
+    def travel_pages(base: Path) -> None:
+        for folder in sorted(p for p in base.iterdir() if p.is_dir()):
+            if (folder / "index.html").exists() and MARKER in (folder / "index.html").read_text(encoding="utf-8", errors="replace"):
+                pages.append((f"{rel(folder)}/", f"{rel(folder)}/index.en.html"))
+                travel_pages(folder)   # galleries inside a gallery
+            elif base == TRAVEL_DIR and (folder / "index.html").exists() and (folder / "info.txt").exists():
+                pages.append((f"{rel(folder)}/", None))
+    travel_pages(TRAVEL_DIR)
     for folder in sorted(p for p in TEACHERS_DIR.iterdir() if p.is_dir()):
         if (folder / "index.html").exists():
             pages.append((f"{rel(folder)}/", f"{rel(folder)}/index.en.html"))

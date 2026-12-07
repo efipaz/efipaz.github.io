@@ -1,2 +1,4 @@
 כותרת: פורטוגל 2018 פורטו
 תיאור: פורטו עיר נמל בפשך נהר הדואורו לים
+title_en: Portugal 2018 – Porto
+description_en: Porto, a port city where the Douro river flows into the sea
