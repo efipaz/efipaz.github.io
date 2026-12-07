@@ -1167,7 +1167,7 @@ def gallery_count(g: dict, lang: str) -> str:
     """'12 photos', or '2 galleries · 55 photos' for a gallery that holds other galleries."""
     n = gallery_total(g)
     photos = f"{n} photos" if lang == "en" else f"{n} צילומים"
-    k = len(g["_children"])
+    k = sum(1 for c in g["_children"] if not c["placeholder"])   # "coming soon" cards are not galleries yet
     if not k:
         return photos
     return (f"{k} galleries" if lang == "en" else f"{k} גלריות") + " · " + photos
