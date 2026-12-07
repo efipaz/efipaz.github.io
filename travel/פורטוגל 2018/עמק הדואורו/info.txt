@@ -1,2 +1,4 @@
 כותרת: פורטוגל 2018 עמק הדואורו
 תיאור: עמק הדואורו הנשפך לים בעיר פורטו, עמק כרמי יין
+title_en: Portugal 2018 – Douro Valley
+description_en: The Douro valley, which reaches the sea at the city of Porto – a valley of vineyards

@@ -138,6 +138,9 @@
         <p class="admin__note">אם ב"מה קרה עם מה שהעליתי?" כתוב שהגלריה <b>מחכה לתמונות</b> – זה בסדר, פשוט עדיין לא הועלו אליה תמונות.</p>
         <label for="gallery-name">שם הגלריה:</label>
         <input type="text" id="gallery-name" placeholder="למשל: תאילנד 2025">
+        <label for="gallery-parent">בתוך גלריה קיימת? (לא חובה)</label>
+        <select id="gallery-parent" class="admin__select"><option value="">לא – גלריה רגילה בעמוד 'מסעות'</option></select>
+        <p class="admin__note">אם בוחרים כאן גלריה (למשל <b>פורטוגל 2018</b>), הגלריה החדשה תופיע בתוכה ולא בעמוד 'מסעות'. כך מחלקים טיול אחד לכמה גלריות.</p>
         <p class="admin__note" id="gallery-hint"></p>
         <p class="mt-2 card__actions">
           <a class="btn btn--filled btn--big" id="gallery-create" href="#" target="_blank" rel="noopener">1. ליצור את הגלריה →</a>
@@ -272,13 +275,22 @@
       function enc(path) { return path.split('/').map(encodeURIComponent).join('/'); }
       function setHref(a, href) { if (href) { a.href = href; a.removeAttribute('aria-disabled'); } else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); } }
 
+      // a gallery may hold galleries ("children" in the manifest): list them right after it
+      function flat(list, inside) {
+        var out = [];
+        (list || []).forEach(function (g) { g.inside = !!inside; out.push(g); out = out.concat(flat(g.children, true)); });
+        return out;
+      }
+
       // galleries (existing, non-manual) for "add photos"
+      var gparent = document.getElementById('gallery-parent');
       var sel = document.getElementById('gallery-select');
       var up = document.getElementById('gallery-upload');
       fetch('travel/gallery-manifest.json').then(function (r) { return r.json(); }).then(function (m) {
         sel.innerHTML = '';
-        (m.galleries || []).filter(function (g) { return !g.manual; }).forEach(function (g) {
-          var o = document.createElement('option'); o.value = g.id; o.textContent = g.title; sel.appendChild(o);
+        flat(m.galleries).filter(function (g) { return !g.manual; }).forEach(function (g) {
+          var o = document.createElement('option'); o.value = g.id; o.textContent = (g.inside ? '↳ ' : '') + g.title; sel.appendChild(o);
+          if (!g.inside) { var po = document.createElement('option'); po.value = g.id; po.textContent = 'כן – בתוך: ' + g.title; gparent.appendChild(po); }
         });
         setUp();
       }).catch(function () { sel.innerHTML = '<option>לא הצלחתי לטעון את רשימת הגלריות</option>'; });
@@ -288,17 +300,18 @@
       // new gallery: create info.txt (creates the folder), then upload
       var gname = document.getElementById('gallery-name');
       function setGallery() {
-        var n = clean(gname.value);
-        var ok = n.length > 0;
+        var title = clean(gname.value);
+        var ok = title.length > 0;
+        var n = (gparent.value ? gparent.value + '/' : '') + title;
         document.getElementById('gallery-hint').textContent = ok ? ('התיקייה תיקרא: travel/' + n) : 'כותבים קודם את שם הגלריה.';
         var create = document.getElementById('gallery-create');
         var upload = document.getElementById('gallery-new-upload');
-        setHref(create, ok ? GH + '/new/main?filename=' + encodeURIComponent('travel/' + n + '/info.txt') + '&value=' + encodeURIComponent('כותרת: ' + n + '\nתיאור: \n') : null);
+        setHref(create, ok ? GH + '/new/main?filename=' + encodeURIComponent('travel/' + n + '/info.txt') + '&value=' + encodeURIComponent('כותרת: ' + title + '\nתיאור: \n') : null);
         setHref(upload, ok ? GH + '/upload/main/travel/' + enc(n) : null);
         create.setAttribute('aria-disabled', ok ? 'false' : 'true');
         upload.setAttribute('aria-disabled', ok ? 'false' : 'true');
       }
-      gname.addEventListener('input', setGallery); setGallery();
+      gname.addEventListener('input', setGallery); gparent.addEventListener('change', setGallery); setGallery();
 
       // new teacher
       var tname = document.getElementById('teacher-name');
@@ -335,7 +348,7 @@
         }
         add('קישורים חיצוניים ומייל (פליקר, בלוג, כתובת המייל)', 'links.txt');
         (res[0].teachers || []).forEach(function (t) { add('הוגה: ' + t.name, 'teachers/' + t.id + '/info.txt'); });
-        (res[1].galleries || []).forEach(function (g) { add('גלריה: ' + g.title, 'travel/' + g.id + '/info.txt'); });
+        flat(res[1].galleries).forEach(function (g) { add('גלריה: ' + g.title, 'travel/' + g.id + '/info.txt'); });
         (res[2].items || []).forEach(function (b) {
           if (b.sidecar) { add('ספר: ' + b.title, b.sidecar); return; }
           var li = document.createElement('li'); var a = document.createElement('a');
