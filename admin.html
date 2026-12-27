@@ -85,6 +85,16 @@
           <span>הקלטה חדשה</span>
           <small>לארכיב האינטרנט</small>
         </button>
+        <button type="button" class="admin__btn" data-panel="archive" aria-expanded="false" aria-controls="panel-archive">
+          <span class="admin__icon" aria-hidden="true">🗄️</span>
+          <span>מסמך לארכיון</span>
+          <small>משפחה, אתיקה, כסף, ייעוץ</small>
+        </button>
+        <button type="button" class="admin__btn" data-panel="branch" aria-expanded="false" aria-controls="panel-branch">
+          <span class="admin__icon" aria-hidden="true">🌿</span>
+          <span>ענף משנה בארכיון</span>
+          <small>ענף חדש בתוך ענף קיים</small>
+        </button>
         <button type="button" class="admin__btn" data-panel="text" aria-expanded="false" aria-controls="panel-text">
           <span class="admin__icon" aria-hidden="true">✏️</span>
           <span>לתקן טקסט</span>
@@ -175,6 +185,39 @@
         </ol>
         <a class="btn btn--filled btn--big" href="https://archive.org/upload/" target="_blank" rel="noopener">להעלאת הקלטה לארכיב →</a>
         
+      </div>
+      <div class="admin__panel" id="panel-archive" hidden>
+        <h3>מסמך לארכיון</h3>
+        <ol class="admin__steps">
+            <li>בוחרים למטה את הענף.</li>
+            <li>לוחצים על הכפתור הירוק. נפתח מסך GitHub עם תיקיית הענף פתוחה.</li>
+            <li>גוררים את הקבצים ולוחצים <b>Commit changes</b>. תוך כמה דקות הם מופיעים בענף.</li>
+        </ol>
+        <label for="archive-select">הענף:</label>
+        <select id="archive-select" class="admin__select"><option value="">בוחרים ענף…</option></select>
+        <p class="mt-2"><a class="btn btn--filled btn--big" id="archive-upload" href="#" target="_blank" rel="noopener">להעלאת מסמכים →</a></p>
+        <p class="admin__note">מתאים: PDF, Word, תמונות, הקלטות (mp3), סרטונים (mp4), עמודי HTML ו-EPUB. אקסל ומצגות – לשמור קודם כ-PDF.</p>
+        <p class="admin__note">לתת למסמך כותרת, או <b>להעביר אותו לענף אחר</b>: 'לתקן טקסט' ← בוחרים את המסמך ← משנים את השורה <b>ענף:</b>.</p>
+        <p class="admin__note"><b>האתר פתוח לכולם</b>, וגם קובץ שנמחק ממנו נשאר בהיסטוריה של GitHub. לא מעלים תעודות או פרטים אישיים של בני משפחה.</p>
+      </div>
+      <div class="admin__panel" id="panel-branch" hidden>
+        <h3>ענף משנה בארכיון</h3>
+        <ol class="admin__steps">
+            <li>כותבים את שם הענף החדש, ובוחרים בתוך איזה ענף הוא יהיה.</li>
+            <li>לוחצים על <b>1. ליצור את הענף</b>. נפתח מסך GitHub עם קובץ מוכן – רק לוחצים שם על <b>Commit changes</b>.</li>
+            <li>חוזרים לכאן ולוחצים על <b>2. להעלות מסמכים</b>. גוררים את הקבצים ולוחצים <b>Commit changes</b>.</li>
+        </ol>
+        <label for="branch-name">שם הענף:</label>
+        <input type="text" id="branch-name" placeholder="למשל: מכתבים">
+        <label for="branch-parent" class="mt-2">בתוך הענף:</label>
+        <select id="branch-parent" class="admin__select"><option value="">בוחרים ענף…</option></select>
+        <p class="admin__note" id="branch-hint"></p>
+        <p class="mt-2 card__actions">
+          <a class="btn btn--filled btn--big" id="branch-create" href="#" target="_blank" rel="noopener">1. ליצור את הענף →</a>
+          <a class="btn btn--big" id="branch-upload" href="#" target="_blank" rel="noopener">2. להעלות מסמכים →</a>
+        </p>
+        <p class="admin__note">ענף ריק לא מופיע באתר. הוא יופיע אחרי שיועלה אליו המסמך הראשון.</p>
+        <p class="admin__note"><b>האתר פתוח לכולם</b>, וגם קובץ שנמחק ממנו נשאר בהיסטוריה של GitHub. לא מעלים תעודות או פרטים אישיים של בני משפחה.</p>
       </div>
       <div class="admin__panel" id="panel-text" hidden>
         <h3>לתקן טקסט</h3>
@@ -313,6 +356,36 @@
       }
       gname.addEventListener('input', setGallery); gparent.addEventListener('change', setGallery); setGallery();
 
+      // archive branches: upload to one, or open a new one inside it
+      var asel = document.getElementById('archive-select');
+      var aup = document.getElementById('archive-upload');
+      var bname = document.getElementById('branch-name');
+      var bparent = document.getElementById('branch-parent');
+      function branches(list, depth) {
+        var out = [];
+        (list || []).forEach(function (b) { b.depth = depth || 0; out.push(b); out = out.concat(branches(b.children, b.depth + 1)); });
+        return out;
+      }
+      function setArchive() { setHref(aup, asel.value ? GH + '/upload/main/' + enc(asel.value) : null); }
+      function setBranch() {
+        var title = clean(bname.value);
+        var ok = title.length > 0 && !!bparent.value;
+        var path = bparent.value + '/' + title;
+        document.getElementById('branch-hint').textContent = ok ? ('התיקייה תיקרא: ' + path) : 'כותבים את שם הענף ובוחרים בתוך איזה ענף הוא יהיה.';
+        setHref(document.getElementById('branch-create'), ok ? GH + '/new/main?filename=' + encodeURIComponent(path + '/info.txt') + '&value=' + encodeURIComponent('כותרת: ' + title + '\nתיאור: \n') : null);
+        setHref(document.getElementById('branch-upload'), ok ? GH + '/upload/main/' + enc(path) : null);
+      }
+      fetch('branches/manifest.json').then(function (r) { return r.json(); }).then(function (m) {
+        branches(m.branches).forEach(function (b) {
+          [asel, bparent].forEach(function (s) {
+            var o = document.createElement('option'); o.value = b.path; o.textContent = (b.depth ? '↳ ' : '') + b.name.split('/').join(' ← '); s.appendChild(o);
+          });
+        });
+        setArchive(); setBranch();
+      }).catch(function () { asel.innerHTML = bparent.innerHTML = '<option value="">לא הצלחתי לטעון את רשימת הענפים</option>'; setArchive(); setBranch(); });
+      asel.addEventListener('change', setArchive);
+      bname.addEventListener('input', setBranch); bparent.addEventListener('change', setBranch); setArchive(); setBranch();
+
       // new teacher
       var tname = document.getElementById('teacher-name');
       var tname_en = document.getElementById('teacher-name-en');
@@ -339,7 +412,8 @@
       Promise.all([
         fetch('teachers/manifest.json').then(function (r) { return r.json(); }).catch(function () { return {teachers: []}; }),
         fetch('travel/gallery-manifest.json').then(function (r) { return r.json(); }).catch(function () { return {galleries: []}; }),
-        fetch('books/manifest.json').then(function (r) { return r.json(); }).catch(function () { return {items: []}; })
+        fetch('books/manifest.json').then(function (r) { return r.json(); }).catch(function () { return {items: []}; }),
+        fetch('branches/manifest.json').then(function (r) { return r.json(); }).catch(function () { return {branches: []}; })
       ]).then(function (res) {
         list.innerHTML = '';
         function add(label, path) {
@@ -354,6 +428,15 @@
           var li = document.createElement('li'); var a = document.createElement('a');
           a.href = GH + '/new/main?filename=' + encodeURIComponent(b.path.replace(/\.(pdf|epub)$/i, '.txt')) + '&value=' + encodeURIComponent('כותרת: ' + b.title + '\nתיאור: \n');
           a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'ספר: ' + b.title + ' (עדיין בלי כותרת – ליצור)'; li.appendChild(a); list.appendChild(li);
+        });
+        branches(res[3].branches).forEach(function (b) {
+          if (b.depth) add('ענף בארכיון: ' + b.name, b.path + '/info.txt');
+          (b.items || []).forEach(function (i) {
+            if (i.sidecar) { add('מסמך בארכיון: ' + i.title + ' (' + b.name + ')', i.sidecar); return; }
+            var li = document.createElement('li'); var a = document.createElement('a');
+            a.href = GH + '/new/main?filename=' + encodeURIComponent(i.path.replace(/\.[^.\/]+$/, '.txt')) + '&value=' + encodeURIComponent('כותרת: ' + i.title + '\nתיאור: \nענף: ' + b.name + '\n');
+            a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'מסמך בארכיון: ' + i.title + ' (' + b.name + ')'; li.appendChild(a); list.appendChild(li);
+          });
         });
         if (!list.children.length) list.innerHTML = '<li>אין עדיין קבצי טקסט.</li>';
       });

@@ -189,6 +189,26 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/teachers/watts/"/>
   </url>
   <url>
+    <loc>https://www.efipaz.com/branches/family/%D7%92%D7%A0%D7%99%D7%90%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94/</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/branches/family/%D7%92%D7%A0%D7%99%D7%90%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/branches/family/%D7%92%D7%A0%D7%99%D7%90%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94/index.en.html"/>
+  </url>
+  <url>
+    <loc>https://www.efipaz.com/branches/family/%D7%92%D7%A0%D7%99%D7%90%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94/index.en.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/branches/family/%D7%92%D7%A0%D7%99%D7%90%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94/index.en.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/branches/family/%D7%92%D7%A0%D7%99%D7%90%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94/"/>
+  </url>
+  <url>
+    <loc>https://www.efipaz.com/branches/family/%D7%99%D7%9C%D7%93%D7%99%D7%9D/</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/branches/family/%D7%99%D7%9C%D7%93%D7%99%D7%9D/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/branches/family/%D7%99%D7%9C%D7%93%D7%99%D7%9D/index.en.html"/>
+  </url>
+  <url>
+    <loc>https://www.efipaz.com/branches/family/%D7%99%D7%9C%D7%93%D7%99%D7%9D/index.en.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/branches/family/%D7%99%D7%9C%D7%93%D7%99%D7%9D/index.en.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/branches/family/%D7%99%D7%9C%D7%93%D7%99%D7%9D/"/>
+  </url>
+  <url>
     <loc>https://www.efipaz.com/books/india/</loc>
     <xhtml:link rel="alternate" hreflang="he" href="https://www.efipaz.com/books/india/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.efipaz.com/books/india/index.en.html"/>

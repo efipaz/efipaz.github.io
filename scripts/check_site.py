@@ -30,7 +30,8 @@ PROBLEMS: list[str] = []
 WARNINGS: list[str] = []
 
 LIVE_GLOBS = ["*.html", "en/*.html", "living/**/*.html", "personal/**/*.html", "business/**/*.html",
-              "teachers/**/*.html", "travel/**/*.html", "books/**/*.html", "transcripts/**/*.html"]
+              "teachers/**/*.html", "travel/**/*.html", "books/**/*.html", "transcripts/**/*.html",
+              "branches/**/*.html"]
 OLD_SITE_ALLOWED = {"archive.html", "en/archive.html", "en/ethics.html", "personal/ethics/index.html"}
 PALETTE_OK = {"#f7f5f0", "#1a1a1a", "#8b2635", "#efebe4", "#4a4a4a", "#d4cfc5", "#fff", "#ffffff"}
 PAIRS = ["index", "spiritual", "travel", "archive"]
@@ -141,7 +142,7 @@ def page_ids(page: Path, cache: dict[Path, set[str]]) -> set[str]:
 
 def check_manifests() -> None:
     for m in ["books/manifest.json", "transcripts/manifest.json", "travel/gallery-manifest.json",
-              "teachers/manifest.json", "recordings/manifest.json", "assets/data/content-report.json"]:
+              "teachers/manifest.json", "branches/manifest.json", "recordings/manifest.json", "assets/data/content-report.json"]:
         p = ROOT / m
         if not p.exists():
             warn(f"{m}: missing")

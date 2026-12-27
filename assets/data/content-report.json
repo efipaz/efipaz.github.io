@@ -1,8 +1,14 @@
 {
- "updated": "2026-12-27T19:43:17+00:00",
+ "updated": "2026-12-27T21:13:10+00:00",
  "ok": true,
  "errors": [],
- "warnings": [],
+ "warnings": [
+  {
+   "level": "warn",
+   "he": "הקובץ 'Guide to Ethics and Moral Philo - Brent Adkins.epub' נמצא בתיקייה הראשית ולא מוצג באתר. אם צריך אותו – להעלות דרך לוח הבקרה; אם לא – אפשר למחוק",
+   "path": "Guide to Ethics and Moral Philo - Brent Adkins.epub"
+  }
+ ],
  "done": [],
  "known_corrupt": [
   "travel/india/pictures/Animals/Birds/@Paleolim-Creatures-010.jpg",

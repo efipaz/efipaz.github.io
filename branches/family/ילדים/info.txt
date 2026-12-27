@@ -1,0 +1,7 @@
+כותרת: ילדים
+כותרת באנגלית: Children
+סדר: 2
+קישורים: דף מיוחד לאביתר | personal/evyatar/Evyatar_index.html | ליום הולדת 5
+גלריית דניאל | personal/drawings/Danielle/Danielle_index.html | דף מיוחד לדניאל
+קישורים באנגלית: A page for Evyatar | personal/evyatar/Evyatar_index.html | 5th birthday (Hebrew)
+Danielle's gallery | personal/drawings/Danielle/Danielle_index.html | A page for Danielle (Hebrew)

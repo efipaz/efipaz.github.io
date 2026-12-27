@@ -6,6 +6,7 @@
 #   books/ transcripts/  -> covers, PDF conversion, cards on spiritual.html
 #   travel/<folder>/     -> thumbnails, gallery pages, cards on travel.html
 #   teachers/<id>/       -> teacher pages, cards on spiritual.html
+#   branches/<section>/  -> archive.html sections and sub-branch pages
 #   archive.org          -> recordings list (weekly refresh)
 #   repo root            -> misplaced uploads are moved to the right folder
 
@@ -19,6 +20,7 @@ on:
       - 'transcripts/**'
       - 'travel/**'
       - 'teachers/**'
+      - 'branches/**'
       - '*.pdf'
       - '*.PDF'
       - '*.doc'
