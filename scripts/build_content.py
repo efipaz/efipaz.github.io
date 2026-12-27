@@ -2221,7 +2221,7 @@ def build_inbox() -> None:
         if not p.is_file() or p.name in ROOT_KEEP or p.name.startswith("."):
             continue
         ext = p.suffix.lower()
-        if ext in (".pdf",) or ext in DOC_CONVERT_EXT:
+        if ext == ".pdf" or ext in EPUB_EXT | DOC_CONVERT_EXT:
             dest = ROOT / "books" / p.name
             msg = f"הקובץ '{p.name}' הועלה לתיקייה הראשית במקום ל-books/ — הועבר אוטומטית לספרים"
         elif ext in IMAGE_EXT or ext in HEIC_EXT or ext in VIDEO_EXT:

@@ -56,7 +56,7 @@ efipaz/
 | מורים | `teachers/<id>/info.txt` (מפתחות בעברית/אנגלית, ראה דוגמה ב-`teachers/spinoza/info.txt`) → עמוד הוגה he+en עם ביו, ויקיפדיה, PDF דרך ה-viewer, mp3, עמודים ישנים, תמונות; כרטיסים ב-`spiritual.html` בין `auto:teachers` |
 | ארכיון | `branches/<ענף>/`: כל קובץ (PDF/Word/תמונה/mp3/mp4/HTML/EPUB) מופיע ב-section שלו ב-`archive.html` + `en/archive.html` בין `auto:branch-<ענף>`. תת-תיקייה, לכל עומק = ענף משנה: עמוד he+en ושורה בענף האם; ריק = לא מוצג ונרשם בדוח. תיקייה עליונה חדשה = section חדש ב-`auto:branch-more`. `ענף: משפחה/ילדים` ב-`.txt` של קובץ מציג אותו בענף אחר בלי להזיז אותו (קישורים לא נשברים). `קישורים:` ב-`info.txt` של ענף: `תווית \| כתובת או נתיב באתר \| תיאור`. `index.html` ידני בענף משנה לא נדרס |
 | הקלטות | שואל את archive.org (`uploader:efipaz@gmail.com`) → `recordings/manifest.json` → כרטיסים בין `auto:recordings` |
-| שורש | PDF/תמונה שהועלו לשורש בטעות מועברים ל-`books/` או ל-`travel/inbox-<תאריך>/` |
+| שורש | PDF/Word/EPUB/תמונה שהועלו לשורש בטעות מועברים ל-`books/` או ל-`travel/inbox-<תאריך>/` |
 | קישורים | `links.txt` (`מייל:`/`פליקר:`/`בלוג:`) → `href` של כל `<a data-link="email|flickr|blog">` בעמודים הידניים (ולטקסט של עוגן המייל). העמודים המחוללים מקבלים זאת מ-`sitechrome.read_links()`; הפוטר מציג את המייל |
 | בדיקה | עם `--check` (ב-Action): `check_site.py` רץ אחרי הבנייה ובעיותיו נכנסות לדוח כ-"⚠️ שים לב". לעולם לא מפיל את הבנייה |
 | דוח | `content-report.md` (לאפי, עברית) + `assets/data/content-report.json` (ל-`admin.html`) |

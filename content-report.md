@@ -1,12 +1,13 @@
 # דוח עדכון האתר
 
-עודכן לאחרונה: 27.12.2026 21:13
+עודכן לאחרונה: 27.12.2026 21:15
 
+✅ הכל תקין. כל הקבצים שהועלו מוצגים באתר.
 
-## ⚠️ שים לב
+## ✅ בוצע
 
-- הקובץ 'Guide to Ethics and Moral Philo - Brent Adkins.epub' נמצא בתיקייה הראשית ולא מוצג באתר. אם צריך אותו – להעלות דרך לוח הבקרה; אם לא – אפשר למחוק  
-  `Guide to Ethics and Moral Philo - Brent Adkins.epub`
+- הקובץ 'Guide to Ethics and Moral Philo - Brent Adkins.epub' הועלה לתיקייה הראשית במקום ל-books/ — הועבר אוטומטית לספרים  
+  `books/Guide to Ethics and Moral Philo - Brent Adkins.epub`
 
 ---
 

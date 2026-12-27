@@ -23,6 +23,8 @@ on:
       - 'branches/**'
       - '*.pdf'
       - '*.PDF'
+      - '*.epub'
+      - '*.EPUB'
       - '*.doc'
       - '*.docx'
       - '*.DOC'
