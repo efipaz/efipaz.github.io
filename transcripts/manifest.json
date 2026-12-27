@@ -1,6 +1,58 @@
 {
  "items": [
   {
+   "sidecar": null,
+   "source_sig": null,
+   "title": "06.12.26 - היציאה בשאלה והאמונה כשורש המחלוקת",
+   "title_en": "",
+   "description": "",
+   "description_en": "",
+   "path": "transcripts/06.12.26 - היציאה בשאלה והאמונה כשורש המחלוקת.pdf",
+   "size_kb": 37,
+   "category": "",
+   "cover": "transcripts/covers/46da4c10d5.jpg",
+   "order": ""
+  },
+  {
+   "sidecar": null,
+   "source_sig": null,
+   "title": "20.12.26 - מי שואל שאלות על האמונה ומה מניע אותו",
+   "title_en": "",
+   "description": "",
+   "description_en": "",
+   "path": "transcripts/20.12.26 - מי שואל שאלות על האמונה ומה מניע אותו.pdf",
+   "size_kb": 40,
+   "category": "",
+   "cover": "transcripts/covers/da09d31d97.jpg",
+   "order": ""
+  },
+  {
+   "sidecar": null,
+   "source_sig": null,
+   "title": "27.12.26 - סיבה ותוצאה כדרך תפיסה - טיעון השען ותשובת יום",
+   "title_en": "",
+   "description": "",
+   "description_en": "",
+   "path": "transcripts/27.12.26 - סיבה ותוצאה כדרך תפיסה - טיעון השען ותשובת יום.pdf",
+   "size_kb": 42,
+   "category": "",
+   "cover": "transcripts/covers/9714623879.jpg",
+   "order": ""
+  },
+  {
+   "sidecar": null,
+   "source_sig": null,
+   "title": "29.11.26 - מי שולט במי - בעיית השליטה העצמית",
+   "title_en": "",
+   "description": "",
+   "description_en": "",
+   "path": "transcripts/29.11.26 - מי שולט במי - בעיית השליטה העצמית.pdf",
+   "size_kb": 40,
+   "category": "",
+   "cover": "transcripts/covers/380423c59e.jpg",
+   "order": ""
+  },
+  {
    "sidecar": "transcripts/מאמץ נכון 119.txt",
    "source_sig": "66dfb74df6",
    "title": "מאמץ נכון (שיחה 119)",
