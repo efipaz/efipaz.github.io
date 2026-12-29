@@ -431,8 +431,12 @@
       }
       csave.addEventListener('click', function () {
         setCaptions();   // a fresh file name for every save
-        var sent = batch;
-        if (pending) setTimeout(function () { sent.forEach(function (i) { i.dataset.saved = oneLine(i.value); }); setCaptions(); }, 500);
+        var sent = batch, more = pending;
+        setTimeout(function () {
+          if (more) { sent.forEach(function (i) { i.dataset.saved = oneLine(i.value); }); setCaptions(); return; }
+          // tell Efi where things stand: the boxes still hold what he typed, and the page cannot see GitHub
+          ccount.textContent = 'נפתח מסך GitHub. אחרי שלוחצים שם Commit changes, הכותרות נשמרו. אין צורך לשמור שוב.';
+        }, 500);
       });
 
       function setArchive() { setHref(aup, asel.value ? GH + '/upload/main/' + enc(asel.value) : null); }
@@ -444,7 +448,7 @@
         setHref(document.getElementById('branch-create'), ok ? GH + '/new/main?filename=' + encodeURIComponent(path + '/info.txt') + '&value=' + encodeURIComponent('כותרת: ' + title + '\nתיאור: \n') : null);
         setHref(document.getElementById('branch-upload'), ok ? GH + '/upload/main/' + enc(path) : null);
       }
-      fetch('branches/manifest.json').then(function (r) { return r.json(); }).then(function (m) {
+      fetch('branches/manifest.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) {
         branches(m.branches).forEach(function (b) {
           [asel, bparent].forEach(function (s) {
             var o = document.createElement('option'); o.value = b.path; o.textContent = (b.depth ? '↳ ' : '') + b.name.split('/').join(' ← '); s.appendChild(o);
