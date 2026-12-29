@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=db6d2a23">
+  <link rel="stylesheet" href="style.css?v=4f0c275c">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
 </head>
 <body>
@@ -89,6 +89,11 @@
           <span class="admin__icon" aria-hidden="true">🗄️</span>
           <span>מסמך לארכיון</span>
           <small>משפחה, אתיקה, כסף, ייעוץ</small>
+        </button>
+        <button type="button" class="admin__btn" data-panel="caption" aria-expanded="false" aria-controls="panel-caption">
+          <span class="admin__icon" aria-hidden="true">🏷️</span>
+          <span>כותרות לתמונות</span>
+          <small>לתמונות בארכיון</small>
         </button>
         <button type="button" class="admin__btn" data-panel="branch" aria-expanded="false" aria-controls="panel-branch">
           <span class="admin__icon" aria-hidden="true">🌿</span>
@@ -197,8 +202,23 @@
         <select id="archive-select" class="admin__select"><option value="">בוחרים ענף…</option></select>
         <p class="mt-2"><a class="btn btn--filled btn--big" id="archive-upload" href="#" target="_blank" rel="noopener">להעלאת מסמכים →</a></p>
         <p class="admin__note">מתאים: PDF, Word, תמונות, הקלטות (mp3), סרטונים (mp4), עמודי HTML ו-EPUB. אקסל ומצגות – לשמור קודם כ-PDF.</p>
+        <p class="admin__note"><b>כותרת לתמונה:</b> שם הקובץ מופיע מתחת לתמונה, אז כדאי לתת לקובץ שם ברור לפני ההעלאה. לשנות אחר כך: הכפתור <b>כותרות לתמונות</b>.</p>
         <p class="admin__note">לתת למסמך כותרת, או <b>להעביר אותו לענף אחר</b>: 'לתקן טקסט' ← בוחרים את המסמך ← משנים את השורה <b>ענף:</b>.</p>
         <p class="admin__note"><b>האתר פתוח לכולם</b>, וגם קובץ שנמחק ממנו נשאר בהיסטוריה של GitHub. לא מעלים תעודות או פרטים אישיים של בני משפחה.</p>
+      </div>
+      <div class="admin__panel" id="panel-caption" hidden>
+        <h3>כותרות לתמונות</h3>
+        <ol class="admin__steps">
+            <li>כותבים כותרת מתחת לתמונה. אפשר לכתוב לכמה תמונות ביחד.</li>
+            <li>לוחצים <b>לשמור את הכותרות</b>, פעם אחת לכולן.</li>
+            <li>נפתח מסך GitHub, והכל כבר כתוב שם. לוחצים <b>Commit changes</b>, ועוד פעם <b>Commit changes</b> בחלון הקטן שנפתח.</li>
+        </ol>
+        <div class="admin__photos" id="caption-photos"><p>טוען…</p></div>
+        <div class="admin__save">
+          <a class="btn btn--filled btn--big" id="caption-save" target="_blank" rel="noopener" aria-disabled="true">לשמור את הכותרות →</a>
+          <span id="caption-count" aria-live="polite"></span>
+        </div>
+        <p class="admin__note">הכותרות מופיעות באתר תוך כמה דקות, ואין צורך לחכות. תמונה חדשה מופיעה כאן כמה דקות אחרי ההעלאה; אם שם הקובץ שלה ברור, הוא כבר הכותרת ואין מה לעשות.</p>
       </div>
       <div class="admin__panel" id="panel-branch" hidden>
         <h3>ענף משנה בארכיון</h3>
@@ -366,6 +386,59 @@
         (list || []).forEach(function (b) { b.depth = depth || 0; out.push(b); out = out.concat(branches(b.children, b.depth + 1)); });
         return out;
       }
+      // titles of archive photos: type under any number of them, save once. Each save is a new file with what changed
+      var cbox = document.getElementById('caption-photos');
+      var csave = document.getElementById('caption-save');
+      var ccount = document.getElementById('caption-count');
+      var batch = [], pending = 0;   // the inputs in the current save; how many did not fit in it
+      function oneLine(s) { return s.replace(/\s+/g, ' ').trim(); }
+      function stamp() {
+        var d = new Date(), z = function (n) { return ('0' + n).slice(-2); };
+        return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + '-' + z(d.getMinutes()) + '-' + z(d.getSeconds());
+      }
+      function setCaptions() {
+        var base = GH + '/new/main?filename=' + encodeURIComponent('branches/כותרות ' + stamp() + '.txt') + '&value=';
+        var text = '', n = 0, left = 0;
+        batch = [];
+        cbox.querySelectorAll('textarea').forEach(function (i) {
+          var t = oneLine(i.value), changed = t !== i.dataset.saved;
+          i.classList.toggle('is-changed', changed);
+          if (!changed) return;
+          var line = i.dataset.path.replace(/^branches\//, '') + ' | ' + t + '\n';
+          // GitHub refuses very long addresses: what does not fit waits for the next save
+          if (n && (left || (base + encodeURIComponent(text + line)).length > 6000)) { left++; return; }
+          text += line; n++; batch.push(i);
+        });
+        pending = left;
+        setHref(csave, n ? base + encodeURIComponent(text) : null);
+        ccount.textContent = !n ? 'עוד לא שינית כותרת.' : (n === 1 ? 'כותרת אחת מוכנה לשמירה.' : n + ' כותרות מוכנות לשמירה.') +
+          (left ? ' עוד ' + left + ' יישמרו בלחיצה נוספת על הכפתור, אחרי שמסיימים ב-GitHub.' : '');
+      }
+      function listPhotos(all) {
+        cbox.innerHTML = '';
+        all.forEach(function (b) {
+          (b.items || []).filter(function (i) { return i.kind === 'image'; }).forEach(function (i) {
+            var box = document.createElement('label'); box.className = 'admin__photo';
+            var img = document.createElement('img'); img.src = enc(i.thumb || i.path); img.alt = 'כותרת לתמונה ' + i.title; img.loading = 'lazy'; box.appendChild(img);
+            var inp = document.createElement('textarea'); inp.rows = 2; inp.dir = 'auto'; inp.maxLength = 150; inp.autocomplete = 'off'; inp.placeholder = 'לכתוב כאן כותרת';
+            inp.value = inp.dataset.saved = i.caption || ''; inp.dataset.path = i.path; box.appendChild(inp);
+            inp.addEventListener('input', setCaptions);
+            cbox.appendChild(box);
+          });
+        });
+        if (!cbox.children.length) cbox.innerHTML = '<p>עדיין אין תמונות בארכיון.</p>';
+        setCaptions();
+      }
+      csave.addEventListener('click', function () {
+        setCaptions();   // a fresh file name for every save
+        var sent = batch, more = pending;
+        setTimeout(function () {
+          if (more) { sent.forEach(function (i) { i.dataset.saved = oneLine(i.value); }); setCaptions(); return; }
+          // tell Efi where things stand: the boxes still hold what he typed, and the page cannot see GitHub
+          ccount.textContent = 'נפתח מסך GitHub. אחרי שלוחצים שם Commit changes, הכותרות נשמרו. אין צורך לשמור שוב.';
+        }, 500);
+      });
+
       function setArchive() { setHref(aup, asel.value ? GH + '/upload/main/' + enc(asel.value) : null); }
       function setBranch() {
         var title = clean(bname.value);
@@ -375,14 +448,14 @@
         setHref(document.getElementById('branch-create'), ok ? GH + '/new/main?filename=' + encodeURIComponent(path + '/info.txt') + '&value=' + encodeURIComponent('כותרת: ' + title + '\nתיאור: \n') : null);
         setHref(document.getElementById('branch-upload'), ok ? GH + '/upload/main/' + enc(path) : null);
       }
-      fetch('branches/manifest.json').then(function (r) { return r.json(); }).then(function (m) {
+      fetch('branches/manifest.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) {
         branches(m.branches).forEach(function (b) {
           [asel, bparent].forEach(function (s) {
             var o = document.createElement('option'); o.value = b.path; o.textContent = (b.depth ? '↳ ' : '') + b.name.split('/').join(' ← '); s.appendChild(o);
           });
         });
-        setArchive(); setBranch();
-      }).catch(function () { asel.innerHTML = bparent.innerHTML = '<option value="">לא הצלחתי לטעון את רשימת הענפים</option>'; setArchive(); setBranch(); });
+        setArchive(); setBranch(); listPhotos(branches(m.branches));
+      }).catch(function () { cbox.innerHTML = '<p>לא הצלחתי לטעון את רשימת התמונות</p>'; asel.innerHTML = bparent.innerHTML = '<option value="">לא הצלחתי לטעון את רשימת הענפים</option>'; setArchive(); setBranch(); });
       asel.addEventListener('change', setArchive);
       bname.addEventListener('input', setBranch); bparent.addEventListener('change', setBranch); setArchive(); setBranch();
 
@@ -432,10 +505,11 @@
         branches(res[3].branches).forEach(function (b) {
           if (b.depth) add('ענף בארכיון: ' + b.name, b.path + '/info.txt');
           (b.items || []).forEach(function (i) {
-            if (i.sidecar) { add('מסמך בארכיון: ' + i.title + ' (' + b.name + ')', i.sidecar); return; }
+            var kind = (i.kind === 'image' ? 'תמונה' : 'מסמך') + ' בארכיון: ';
+            if (i.sidecar) { add(kind + i.title + ' (' + b.name + ')', i.sidecar); return; }
             var li = document.createElement('li'); var a = document.createElement('a');
-            a.href = GH + '/new/main?filename=' + encodeURIComponent(i.path.replace(/\.[^.\/]+$/, '.txt')) + '&value=' + encodeURIComponent('כותרת: ' + i.title + '\nתיאור: \nענף: ' + b.name + '\n');
-            a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'מסמך בארכיון: ' + i.title + ' (' + b.name + ')'; li.appendChild(a); list.appendChild(li);
+            a.href = GH + '/new/main?filename=' + encodeURIComponent(i.path.replace(/\.[^.\/]+$/, '.txt')) + '&value=' + encodeURIComponent((i.kind === 'image' ? '' : 'כותרת: ' + i.title + '\n') + 'תיאור: \nענף: ' + b.name + '\n');
+            a.target = '_blank'; a.rel = 'noopener'; a.textContent = kind + i.title + ' (' + b.name + ')'; li.appendChild(a); list.appendChild(li);
           });
         });
         if (!list.children.length) list.innerHTML = '<li>אין עדיין קבצי טקסט.</li>';

@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var items = [];      // [{src, type: 'image'|'video', alt}]
+  var items = [];      // [{src, type: 'image'|'video', alt, title, desc}]
   var index = 0;
   var box = null;
   var opener = null;
@@ -38,6 +38,7 @@
       '<button type="button" class="lightbox__close" aria-label="' + T.close + '"></button>' +
       '<button type="button" class="lightbox__prev" aria-label="' + T.prev + '"></button>' +
       '<button type="button" class="lightbox__next" aria-label="' + T.next + '"></button>' +
+      '<div class="lightbox__caption" aria-live="polite" hidden><b dir="auto"></b><span dir="auto"></span></div>' +
       '<div class="lightbox__counter" aria-live="polite"></div>' +
       '<a class="lightbox__open" href="#" target="_blank" rel="noopener">' + T.open + '</a>' +
       '<div class="lightbox__swipe-hint">' + T.hint + '</div>';
@@ -90,6 +91,11 @@
     err.hidden = true;
     box.querySelector('.lightbox__counter').textContent = (index + 1) + ' / ' + items.length;
     box.querySelector('.lightbox__open').href = it.src;
+    var cap = box.querySelector('.lightbox__caption');
+    cap.querySelector('b').textContent = it.title;
+    cap.querySelector('span').textContent = it.desc;
+    cap.hidden = !(it.title || it.desc);
+    box.classList.toggle('lightbox--captioned', !cap.hidden);
     var single = items.length < 2;
     box.querySelector('.lightbox__prev').hidden = single;
     box.querySelector('.lightbox__next').hidden = single;
@@ -148,7 +154,12 @@
           var src = el.getAttribute('href') || (img && img.getAttribute('src'));
           if (!src) return;
           if (el === item) clicked = list.length;
-          list.push({ src: el.href || src, type: isVideo(src) ? 'video' : 'image', alt: img ? img.alt : '' });
+          var fig = el.closest('figure');
+          var text = function (cls) { var n = fig && fig.querySelector(cls); return n ? n.textContent : ''; };
+          list.push({
+            src: el.href || src, type: isVideo(src) ? 'video' : 'image', alt: img ? img.alt : '',
+            title: text('.gallery__caption-title'), desc: text('.gallery__caption-desc')
+          });
         });
         if (!list.length) return;
         e.preventDefault();

@@ -973,6 +973,13 @@ blockquote, .quote {
   transition: opacity 0.3s ease, filter 0.4s ease, transform 0.4s ease;
 }
 
+/* תמונה עם כותרת מתחתיה (ענפי הארכיון) */
+.gallery__figure { margin: 0; min-width: 0; }
+.gallery__figure .gallery__item { display: block; }
+.gallery__caption { padding: var(--space-xs) 0; font-size: 0.9rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.gallery__caption-title, .gallery__caption-desc { display: block; text-align: center; }
+.gallery__caption-desc { font-size: 0.8rem; color: var(--color-text-light); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }  /* the whole text is in the lightbox */
+
 /* אפקט fade-in אופציונלי כש-JS פעיל */
 .gallery__item img.loading {
   opacity: 0;
@@ -1173,6 +1180,29 @@ blockquote, .quote {
   font-size: 0.9rem;
   opacity: 0.7;
 }
+
+/* כותרת התמונה, מעל המונה. התמונה מתכווצת כדי לא להסתתר מאחוריה */
+.lightbox__caption {
+  position: absolute;
+  bottom: calc(var(--space-md) + 1.8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  max-height: 14vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  color: var(--color-bg);
+  text-align: center;
+  line-height: 1.4;
+}
+.lightbox__caption[hidden] { display: none; }
+.lightbox__caption b, .lightbox__caption span { display: block; text-align: center; }
+.lightbox__caption b { font-weight: 500; }
+.lightbox__caption span { font-size: 0.85rem; opacity: 0.8; white-space: pre-line; }
+.lightbox--captioned { --caption-space: calc(14vh + var(--space-md) + 2.3rem); }  /* the tallest caption + the counter under it */
+.lightbox--captioned .lightbox__content { margin-bottom: var(--caption-space); }
+.lightbox--captioned .lightbox__img, .lightbox--captioned .lightbox__video { max-height: calc(100vh - var(--caption-space) - 1rem); }
+.lightbox--captioned .lightbox__swipe-hint { display: none; }
 
 /* מובייל */
 @media (max-width: 768px) {
@@ -1451,6 +1481,12 @@ blockquote, .quote {
 .admin__list { list-style: none; padding: 0; }
 .admin__list li { padding: var(--space-xs) 0; border-bottom: 1px solid var(--color-border); }
 .admin__list li a { border: none; }
+.admin__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space-sm); }
+.admin__photo { display: block; padding: var(--space-xs); background: var(--color-bg); border: 1px solid var(--color-border); }
+.admin__photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--color-bg-alt); margin-bottom: var(--space-xs); }
+.admin__photo textarea { display: block; width: 100%; font: inherit; font-size: 1rem; line-height: 1.4; padding: var(--space-xs); border: 1px solid var(--color-text); background: var(--color-bg); color: var(--color-text); resize: vertical; }
+.admin__photo textarea.is-changed { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.admin__save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; background: var(--color-bg-alt); }
 .admin__note { font-size: 1rem; color: var(--color-text-light); }
 
 /* יעדי מגע בגודל מספק (44px) */
