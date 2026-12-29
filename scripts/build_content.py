@@ -1752,7 +1752,6 @@ def scan_branch_files(folder: Path, top: bool, old_sigs: dict[str, str]) -> list
             "title": meta.get("title") or (html_title(p) if kind == "html" else clean_name(p.stem)),
             "title_en": meta.get("title_en") or "",
             "description": meta.get("description") or "", "description_en": meta.get("description_en") or "",
-            "caption": bool(meta.get("title") or meta.get("title_en")) or not is_camera_name(p.stem),
             "order": meta.get("order") or "", "move_to": meta.get("branch") or "",
             "size_kb": round(p.stat().st_size / 1024),
             "sidecar": rel(sidecar) if sidecar else None,
@@ -1916,7 +1915,7 @@ def render_branch(b: dict, lang: str, depth: int, after_list: bool = False) -> s
         elif it["kind"] == "image":
             src = rp + url(it.get("thumb") or it["path"])
             text = "".join(f'<span class="{cls}" dir="auto">{t}</span>' for cls, t in (
-                ("gallery__caption-title", title if it.get("caption") else ""), ("gallery__caption-desc", desc)) if t)
+                ("gallery__caption-title", "" if is_camera_name(pick(it, "title", lang)) else title), ("gallery__caption-desc", desc)) if t)
             caption = f'\n          <figcaption class="gallery__caption">{text}</figcaption>' if text else ""
             photos.append(f"""        <figure class="gallery__figure">
           <a href="{href}" class="gallery__item" data-lightbox><img src="{src}" alt="{title}" loading="lazy"></a>{caption}
