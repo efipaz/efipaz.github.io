@@ -29,7 +29,16 @@
    "name": "משפחה",
    "title": "משפחה",
    "visible": true,
-   "items": [],
+   "items": [
+    {
+     "kind": "html",
+     "title": "עץ משפחת רוז'אני (לנדא) — ר' יוסף צבי הלוי, אפרים וצאצאיו",
+     "path": "branches/family/עץ משפחה רוז'אני.html",
+     "thumb": null,
+     "sidecar": null,
+     "source_sig": null
+    }
+   ],
    "children": [
     {
      "path": "branches/family/גניאולוגיה",
