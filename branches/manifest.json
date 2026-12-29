@@ -1,0 +1,53 @@
+{
+ "branches": [
+  {
+   "path": "branches/living",
+   "name": "לחיות בשלום עם הכסף",
+   "title": "לחיות בשלום עם הכסף",
+   "visible": false,
+   "items": [],
+   "children": []
+  },
+  {
+   "path": "branches/ethics",
+   "name": "אתיקה",
+   "title": "אתיקה",
+   "visible": false,
+   "items": [],
+   "children": []
+  },
+  {
+   "path": "branches/business",
+   "name": "ייעוץ עסקי",
+   "title": "ייעוץ עסקי",
+   "visible": false,
+   "items": [],
+   "children": []
+  },
+  {
+   "path": "branches/family",
+   "name": "משפחה",
+   "title": "משפחה",
+   "visible": true,
+   "items": [],
+   "children": [
+    {
+     "path": "branches/family/גניאולוגיה",
+     "name": "משפחה/גניאולוגיה",
+     "title": "גניאולוגיה",
+     "visible": true,
+     "items": [],
+     "children": []
+    },
+    {
+     "path": "branches/family/ילדים",
+     "name": "משפחה/ילדים",
+     "title": "ילדים",
+     "visible": true,
+     "items": [],
+     "children": []
+    }
+   ]
+  }
+ ]
+}

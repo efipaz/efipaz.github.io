@@ -32,6 +32,7 @@ efipaz/
 │   ├── פורטוגל 2018/<תת-תיקייה>/   # תיקייה בתוך גלריה אוטומטית = גלריה בתוך גלריה (כרטיס בעמוד של האם, לא ב-travel.html)
 │   └── thumbs/             # נוצר אוטומטית
 ├── teachers/<id>/          # הוגה: info.txt + portrait.jpg + קבצים → index.html + index.en.html אוטומטיים. עמוד אחד להוגה: אין עמודי סקירה ידניים לצידו
+├── branches/<ענף>/         # תוכן שאפי מעלה לארכיון: living, ethics, business, family (ASCII = ה-id של ה-section). תת-תיקייה = ענף משנה עם עמוד משלו
 ├── recordings/manifest.json  # רשימת ההקלטות מ-archive.org (אוטומטי)
 ├── living/ personal/ business/   # עמודי תוכן ישנים שהומרו (טקסט מקורי של אפי)
 ├── archive/                # ארכיון: courses/, family/, misc/, ו-old-site/ (האתר הישן כפי שהיה, UTF-8, לא נוגעים בתוכן)
@@ -44,7 +45,7 @@ efipaz/
 
 ## מערכת התוכן האוטומטית (חשוב!)
 
-`scripts/build_content.py` הוא המנוע. הוא רץ ב-GitHub Actions בכל push ל-`books/ transcripts/ travel/ teachers/`
+`scripts/build_content.py` הוא המנוע. הוא רץ ב-GitHub Actions בכל push ל-`books/ transcripts/ travel/ teachers/ branches/`
 ולקבצים בשורש, וגם מקומית. הוא:
 
 | מה | איך |
@@ -53,8 +54,9 @@ efipaz/
 | עמוד ספר | תת-תיקייה של `books/` עם `info.txt` (למשל `books/india/`) = ספר אחד: כל PDF/EPUB/Word בה הוא פורמט שלו. נוצר עמוד he+en עם שער, תיאור, `על הספר:` (אופציונלי), קריאה והורדות, והכרטיס מוביל אליו. תת-תיקייה בלי `info.txt` נשארת קטגוריה. קובץ ב-`books/` ששמו זהה לקובץ שבתיקיית ספר הוא עותק ישן שנשמר כדי לא לשבור קישורים – אין לו כרטיס, ואין למחוק אותו |
 | גלריות | כל תיקייה ב-`travel/` עם תמונות/וידאו: thumbnails, HEIC→JPG, poster לווידאו, `index.html` + `index.en.html` מתבנית, `gallery-manifest.json`, כרטיסים ב-`travel.html` בין `auto:galleries`. תיקייה עם `cover.*` בלבד = כרטיס "בקרוב". תת-תיקייה של גלריה אוטומטית היא גלריה בפני עצמה (לכל עומק): עמוד משלה, כרטיס בעמוד של האם, ו-`children` ב-manifest; `id` שלה הוא הנתיב היחסי ל-`travel/` |
 | מורים | `teachers/<id>/info.txt` (מפתחות בעברית/אנגלית, ראה דוגמה ב-`teachers/spinoza/info.txt`) → עמוד הוגה he+en עם ביו, ויקיפדיה, PDF דרך ה-viewer, mp3, עמודים ישנים, תמונות; כרטיסים ב-`spiritual.html` בין `auto:teachers` |
+| ארכיון | `branches/<ענף>/`: כל קובץ (PDF/Word/תמונה/mp3/mp4/HTML/EPUB) מופיע ב-section שלו ב-`archive.html` + `en/archive.html` בין `auto:branch-<ענף>`. תת-תיקייה, לכל עומק = ענף משנה: עמוד he+en ושורה בענף האם; ריק = לא מוצג ונרשם בדוח. תיקייה עליונה חדשה = section חדש ב-`auto:branch-more`. `ענף: משפחה/ילדים` ב-`.txt` של קובץ מציג אותו בענף אחר בלי להזיז אותו (קישורים לא נשברים). `קישורים:` ב-`info.txt` של ענף: `תווית \| כתובת או נתיב באתר \| תיאור`. `index.html` ידני בענף משנה לא נדרס |
 | הקלטות | שואל את archive.org (`uploader:efipaz@gmail.com`) → `recordings/manifest.json` → כרטיסים בין `auto:recordings` |
-| שורש | PDF/תמונה שהועלו לשורש בטעות מועברים ל-`books/` או ל-`travel/inbox-<תאריך>/` |
+| שורש | PDF/Word/EPUB/תמונה שהועלו לשורש בטעות מועברים ל-`books/` או ל-`travel/inbox-<תאריך>/` |
 | קישורים | `links.txt` (`מייל:`/`פליקר:`/`בלוג:`) → `href` של כל `<a data-link="email|flickr|blog">` בעמודים הידניים (ולטקסט של עוגן המייל). העמודים המחוללים מקבלים זאת מ-`sitechrome.read_links()`; הפוטר מציג את המייל |
 | בדיקה | עם `--check` (ב-Action): `check_site.py` רץ אחרי הבנייה ובעיותיו נכנסות לדוח כ-"⚠️ שים לב". לעולם לא מפיל את הבנייה |
 | דוח | `content-report.md` (לאפי, עברית) + `assets/data/content-report.json` (ל-`admin.html`) |
@@ -62,7 +64,7 @@ efipaz/
 
 **כללים לסוכני AI:**
 - **אין לערוך ידנית** את ה-manifest-ים, את מה שבין סימני `<!-- auto:* -->`, את `travel/**/index*.html` של גלריות אוטומטיות,
-  את `teachers/*/index*.html`, את `books/*/index*.html`, את `sitemap.xml` ואת `content-report.*`. אם צריך לתקן – מתקנים את `build_content.py`.
+  את `teachers/*/index*.html`, את `branches/**/index*.html` המחוללים, את `books/*/index*.html`, את `sitemap.xml` ואת `content-report.*`. אם צריך לתקן – מתקנים את `build_content.py`.
   גם `href` של עוגן עם `data-link="…"` הוא בבעלות המנוע: משנים ב-`links.txt`, לא ב-HTML.
   אם מוחקים את שורת `מייל:` מ-`links.txt`, הפוטר מפסיק להציג מייל ו-`apply_chrome.py --check` ידרוש ריצה של `apply_chrome.py` (הפוטר הידני השתנה).
 - המנוע **סלחני**: קובץ בעייתי לעולם לא מפיל את הריצה, הוא נרשם בדוח. שמור על העיקרון הזה.
@@ -90,7 +92,7 @@ efipaz/
 
 | חי (נערך, מתוחזק) | ארכיון (לא נוגעים) |
 |---|---|
-| עמודי השורש, `en/`, `books/`, `transcripts/`, `travel/`, `teachers/`, `living/`, `personal/`, `business/`, `assets/`, `scripts/` | `archive/` כולו, ובמיוחד `archive/old-site/` (האתר הישן כפי שהיה) |
+| עמודי השורש, `en/`, `books/`, `transcripts/`, `travel/`, `teachers/`, `branches/`, `living/`, `personal/`, `business/`, `assets/`, `scripts/` | `archive/` כולו, ובמיוחד `archive/old-site/` (האתר הישן כפי שהיה) |
 
 - `archive/old-site/` נגיש מ-`archive.html#old-site`. אין להמיר קידוד, אין "לשפר", אין למחוק.
 - קישורים מעמודים חיים אל `archive/old-site/` מותרים רק מ-`archive.html`, `en/ethics.html` ו-`personal/ethics/index.html` (ה-checker אוכף).

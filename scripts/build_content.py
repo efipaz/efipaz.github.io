@@ -30,7 +30,7 @@ What it does
 
 Usage
   python3 scripts/build_content.py [--dry-run] [--no-network] [--check]
-                                   [--only inbox,books,galleries,teachers,recordings,links,sitemap]
+                                   [--only inbox,books,galleries,teachers,branches,recordings,links,sitemap]
 """
 from __future__ import annotations
 
@@ -45,6 +45,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 import zipfile
@@ -64,6 +65,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BOOK_DIRS = {"books": {"he": "ספרים", "en": "Books"}, "transcripts": {"he": "תמלולים", "en": "Transcripts"}}
 TRAVEL_DIR = ROOT / "travel"
 TEACHERS_DIR = ROOT / "teachers"
+BRANCHES_DIR = ROOT / "branches"   # new material for the archive page, see build_branches()
 REPORT_MD = ROOT / "content-report.md"
 REPORT_JSON = ROOT / "assets" / "data" / "content-report.json"
 RECORDINGS_MANIFEST = ROOT / "recordings" / "manifest.json"
@@ -181,7 +183,8 @@ KEY_ALIASES = {
     "cover": {"cover", "portrait", "image", "תמונה", "שער", "כיסוי", "פורטרט"},
     "order": {"order", "סדר"},
     "hidden": {"hidden", "מוסתר", "להסתיר"},
-    "links": {"links", "קישורים"},                       # one per line: label | https://...
+    "branch": {"branch", "ענף"},                          # archive: show this file in another branch, e.g. משפחה/ילדים
+    "links": {"links", "קישורים"},                       # one per line: label | https://... (branches: | description)
     "links_en": {"links_en", "קישורים באנגלית"},
     "pages_intro": {"pages_intro", "עמודים", "הקדמה לעמודים"},  # sentence shown above the extra pages list
     "pages_intro_en": {"pages_intro_en", "עמודים באנגלית"},
@@ -252,6 +255,8 @@ def load_info(folder: Path, name: str = "info.txt") -> dict:
 def sidecar_info(file: Path) -> dict:
     """Metadata for a file from `<stem>.txt` next to it."""
     p = file.with_suffix(".txt")
+    if not p.exists() and file.with_suffix(".TXT").exists():
+        p = file.with_suffix(".TXT")
     if p.exists() and p != file:
         try:
             info = parse_info(read_text_tolerant(p))
@@ -1615,6 +1620,430 @@ def build_teachers() -> None:
     log(f"teachers: {len(teachers)}")
 
 
+# ----------------------------------------------------------------------------- archive branches
+
+# The hand-written sections of archive.html. Each has a folder branches/<id>/ and markers auto:branch-<id>.
+BRANCH_SECTIONS = ("living", "ethics", "business", "family")
+SITE_FILE_EXT = {".html", ".htm", ".css", ".js", ".json", ".xml", ".md", ".ico", ".txt", ""}
+
+
+def is_yes(value) -> bool:
+    return str(value or "").strip().lower() in ("1", "true", "yes", "כן")
+
+
+def order_key(order: str, title: str):
+    has = bool(re.match(r"^-?\d+(\.\d+)?$", order or ""))
+    return (0 if has else 1, float(order) if has else 0, title)
+
+
+def pick(d: dict, key: str, lang: str) -> str:
+    """The English value on English pages when there is one, otherwise the Hebrew one."""
+    return (d.get(f"{key}_en") if lang == "en" else "") or d.get(key) or ""
+
+
+def ensure_utf8_html(p: Path) -> None:
+    """An uploaded page in Windows-1255 / UTF-16 (Word, old editors) would show as gibberish on GitHub Pages."""
+    raw = p.read_bytes()
+    try:
+        raw.decode("utf-8")
+        return
+    except UnicodeDecodeError:
+        pass
+    enc = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "cp1255"
+    text = raw.decode(enc, errors="replace")
+    text = re.sub(r"(charset\s*=\s*[\"']?)[\w-]+", r"\g<1>utf-8", text, flags=re.I)
+    if write_text(p, text):
+        report("ok", f"העמוד {p.name} הומר לקידוד UTF-8 כדי שהעברית תוצג נכון", rel(p))
+
+
+def branch_links(info: dict) -> list[dict]:
+    """`קישורים:` lines — label | address | description. The address is https://… or a page of this site."""
+    def rows(text: str) -> list[list[str]]:
+        return [[x.strip() for x in ln.split("|")] for ln in (text or "").splitlines() if ln.strip()]
+    english = {r[1]: r for r in rows(info.get("links_en", "")) if len(r) > 1}
+    out = []
+    for r in rows(info.get("links", "")):
+        if len(r) < 2 or not r[0] or not r[1]:
+            report("warn", f"שורת קישור לא מובנת: '{' | '.join(r)}'. הצורה הנכונה: שם | https://…")
+            continue
+        href = r[1]
+        external = href.startswith(("http://", "https://"))
+        if not external and not (ROOT / href.lstrip("/")).is_file():
+            report("warn", f"הקישור '{r[0]}' מוביל ל-{href}, שלא קיים באתר, ולכן לא הוצג")
+            continue
+        en = english.get(href, [])
+        out.append({"kind": "link", "title": r[0], "title_en": en[0] if en else "",
+                    "description": r[2] if len(r) > 2 else "", "description_en": en[2] if len(en) > 2 else "",
+                    "path": href if external else href.lstrip("/"), "external": external, "order": ""})
+    return out
+
+
+def scan_branch_files(folder: Path, top: bool, old_sigs: dict[str, str]) -> list[dict]:
+    """Everything Efi uploaded to one branch folder. Nothing is dropped silently: what cannot be shown is reported."""
+    files = sorted(p for p in folder.iterdir() if p.is_file() and not p.name.startswith("."))
+    shown: dict[Path, str] = {}
+    sources: dict[Path, Path] = {}
+    texts = []
+    for p in files:
+        ext = p.suffix.lower()
+        if p.name in ("info.json", "manifest.json") or p.name.lower() == "info.txt":
+            continue
+        if ext == ".pdf":
+            shown[p] = "pdf"
+        elif ext in DOC_CONVERT_EXT:
+            pdf = p.with_suffix(".pdf")
+            prev = old_sigs.get(rel(pdf))
+            if pdf.exists() and prev and prev != file_sig(p) and not DRY_RUN:
+                pdf.unlink()   # a newer Word file was uploaded over the old one
+            pdf = convert_to_pdf(p)
+            if pdf:
+                shown[pdf] = "pdf"
+                sources[pdf] = p
+        elif ext in EPUB_EXT:
+            shown[p] = "epub"
+        elif ext in AUDIO_EXT:
+            shown[p] = "audio"
+        elif ext in VIDEO_EXT:
+            shown[p] = "video"
+        elif ext in HEIC_EXT:
+            jpg = convert_heic(p)
+            if jpg:
+                shown[jpg] = "image"
+        elif ext in IMAGE_EXT:
+            shown[p] = "image"
+        elif ext in (".html", ".htm"):
+            if p.name in ("index.html", "index.en.html") and (not top or MARKER in read_text_tolerant(p)):
+                continue   # the page of the branch itself
+            ensure_utf8_html(p)
+            shown[p] = "html"
+        elif ext == ".txt":
+            texts.append(p)
+        else:
+            report("warn", f"הקובץ {p.name} הוא מסוג שהאתר לא יודע להציג. אפשר לשמור אותו במחשב כ-PDF ולהעלות שוב", rel(p))
+    stems = {p.stem for p in files if p not in texts} | {p.stem for p in shown}
+    for p in texts:
+        if p.stem not in stems:
+            report("warn", f"קובץ הטקסט {p.name} לא מוצג, כי אין לידו מסמך באותו שם. "
+                           f"אם זה מסמך בפני עצמו – לשמור אותו כ-Word או PDF ולהעלות", rel(p))
+    items = []
+    for p, kind in sorted(shown.items()):
+        if kind == "pdf" and p.exists() and not pdf_is_valid(p):
+            report("error", f"הקובץ {p.name} אינו PDF תקין ולא הוצג. אפשר לפתוח אותו במחשב, לשמור מחדש כ-PDF ולהעלות שוב.", rel(p))
+            continue
+        if kind == "image" and not image_readable(p):
+            report("warn", f"התמונה {p.name} פגומה ולא ניתנת להצגה. אם יש עותק תקין במחשב – להעלות אותו באותו שם", rel(p))
+            continue
+        meta = sidecar_info(p)
+        if is_yes(meta.get("hidden")):
+            continue
+        sidecar = next((s for s in (p.with_suffix(".txt"), p.with_suffix(".TXT")) if s.exists()), None)
+        items.append({
+            "kind": kind, "path": rel(p),
+            "title": meta.get("title") or (html_title(p) if kind == "html" else clean_name(p.stem)),
+            "title_en": meta.get("title_en") or "",
+            "description": meta.get("description") or "", "description_en": meta.get("description_en") or "",
+            "order": meta.get("order") or "", "move_to": meta.get("branch") or "",
+            "size_kb": round(p.stat().st_size / 1024),
+            "sidecar": rel(sidecar) if sidecar else None,
+            "source_sig": file_sig(sources[p]) if p in sources else None,
+        })
+    # thumbnails of photos and videos; thumbs of deleted ones are removed
+    thumbs = folder / "thumbs"
+    keep = set()
+    for it in items:
+        if it["kind"] in ("image", "video"):
+            src = ROOT / it["path"]
+            t = thumbs / thumb_name(src, folder)
+            (make_thumb if it["kind"] == "image" else video_poster_in)(src, t)
+            keep.add(t.name)
+            it["thumb"] = rel(t) if t.exists() else None
+    if thumbs.is_dir() and not DRY_RUN:
+        for t in list(thumbs.iterdir()):
+            if t.name not in keep:
+                t.unlink()
+                CHANGED.append(rel(t))
+        if not any(thumbs.iterdir()):
+            thumbs.rmdir()
+    return items
+
+
+def video_poster_in(src: Path, dst: Path) -> bool:
+    if not DRY_RUN:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+    return video_poster(src, dst)
+
+
+def scan_branch(folder: Path, parent: dict | None, old_sigs: dict[str, str]) -> dict | None:
+    """A folder under branches/ = a branch of the archive; a folder inside it = a sub-branch, to any depth."""
+    info = load_info(folder)
+    if is_yes(info.get("hidden")):
+        return None
+    if info.get("branch"):
+        report("warn", f"השורה 'ענף:' פועלת על מסמך ולא על ענף שלם, ולכן {rel(folder)} נשאר במקומו. להעברת ענף – לפנות לאריה", rel(folder))
+    index = folder / "index.html"
+    b = {
+        "folder": folder, "parent": parent, "name": folder.name,
+        "title": info.get("title") or clean_name(folder.name),
+        "title_en": info.get("title_en") or (clean_name(folder.name) if folder.name.isascii() else ""),
+        "description": info.get("description") or "", "description_en": info.get("description_en") or "",
+        "about": info.get("bio") or "", "about_en": info.get("bio_en") or "",
+        "order": info.get("order") or "",
+        # a hand-made index.html that Efi uploaded is the page of the branch; never overwritten
+        "manual": parent is not None and index.exists() and MARKER not in read_text_tolerant(index),
+        "children": [],
+    }
+    b["items"] = branch_links(info) + scan_branch_files(folder, parent is None, old_sigs)
+    for sub in sorted(folder.iterdir()):
+        if not sub.is_dir() or sub.name == "thumbs" or sub.name.startswith(".") or sub.name.endswith("_files"):
+            continue
+        try:
+            c = scan_branch(sub, b, old_sigs)
+        except Exception as e:  # noqa: BLE001
+            report("error", f"לא הצלחתי לעבד את הענף {rel(sub)}: {e}", rel(sub))
+            c = None
+        if c:
+            b["children"].append(c)
+        else:
+            remove_generated(sub, keep_thumbs=True)
+    return b
+
+
+def walk_branches(branches: list[dict]):
+    for b in branches:
+        yield b
+        yield from walk_branches(b["children"])
+
+
+def branch_path(b: dict) -> str:
+    """'משפחה/ילדים' — the way Efi names a branch in the `ענף:` line."""
+    return (branch_path(b["parent"]) + "/" if b["parent"] else "") + b["title"]
+
+
+def find_branch(branches: list[dict], wanted: str) -> dict | None:
+    """By full path or, when it is unambiguous, by the last name(s) alone. Titles and folder names both work."""
+    def norm(s: str) -> str:
+        return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip().lower()
+    parts = [norm(x) for x in re.split(r"[/\\]", wanted) if x.strip()]
+    parts = parts[1:] if len(parts) > 1 and parts[0] == "ארכיון" else parts
+    hits = []
+    for b in walk_branches(branches):
+        chain, a = [], b
+        while a:
+            chain.insert(0, {norm(a["title"]), norm(a["name"])})
+            a = a["parent"]
+        if parts and len(parts) <= len(chain) and all(p in c for p, c in zip(parts, chain[-len(parts):])):
+            if len(parts) == len(chain):
+                return b
+            hits.append(b)
+    return hits[0] if len(hits) == 1 else None
+
+
+def branch_visible(b: dict) -> bool:
+    return b["manual"] or bool(b["items"]) or any(branch_visible(c) for c in b["children"])
+
+
+def branch_link(b: dict, lang: str) -> str:
+    return f"{rel(b['folder'])}/" + ("index.en.html" if lang == "en" and not b["manual"] else "index.html")
+
+
+def branch_count(b: dict, lang: str) -> str:
+    n = len(b["items"]) + sum(1 for c in b["children"] if branch_visible(c))
+    if not n:
+        return ""
+    if lang == "en":
+        return "1 item" if n == 1 else f"{n} items"
+    return "פריט אחד" if n == 1 else f"{n} פריטים"
+
+
+def render_branch(b: dict, lang: str, depth: int, after_list: bool = False) -> str:
+    """Sub-branches, then documents and links, then recordings, videos and photos. The same block serves
+    a section of archive.html (after_list: below its hand-written list) and the page of a sub-branch."""
+    rp, lr = chrome.root_prefix(depth), chrome.lang_root(lang, depth)
+    read, dl = ("Read", "Download") if lang == "en" else ("לקריאה", "להורדה")
+
+    def row(icon: str, title: str, meta: str, href: str = "", external: bool = False) -> str:
+        tag, attrs = ("a", f' href="{href}"') if href else ("div", "")
+        attrs += ' target="_blank" rel="noopener"' if external else ""
+        meta_html = f'\n            <div class="document-item__meta">{meta}</div>' if meta else ""
+        return f"""        <{tag} class="document-item"{attrs}>
+          <div class="document-item__icon">{icon}</div>
+          <div class="document-item__info">
+            <div class="document-item__title">{title}</div>{meta_html}
+          </div>
+        </{tag}>"""
+
+    rows, audio, videos, photos = [], [], [], []
+    for c in b["children"]:
+        if branch_visible(c):
+            rows.append(row("PAGE" if lang == "en" else "ענף", esc(pick(c, "title", lang)),
+                            esc(pick(c, "description", lang) or branch_count(c, lang)), rp + url(branch_link(c, lang))))
+    for it in b["items"]:
+        title, desc = esc(pick(it, "title", lang)), esc(pick(it, "description", lang))
+        href = esc(it["path"]) if it.get("external") else rp + url(it["path"])
+        size = it.get("size_kb", 0)
+        size_html = f'<span dir="ltr">{size_label(size)}</span>'
+        if it["kind"] in ("link", "html"):
+            rows.append(row("WEB", title, desc, href, it.get("external", False)))
+        elif it["kind"] == "pdf":
+            v = viewer_url(lr, it["path"], pick(it, "title", lang))
+            rows.append(row("PDF", f'<a href="{v}">{title}</a>', (f"{desc}<br>" if desc else "") +
+                            f'<a href="{v}">{read}</a> · <a href="{href}" download>{dl}</a> · {size_html}'))
+        elif it["kind"] == "epub":
+            rows.append(row("EPUB", title, (f"{desc}<br>" if desc else "") + f'<a href="{href}" download>{dl}</a> · {size_html}'))
+        elif it["kind"] == "audio":
+            audio.append(f"""        <div class="audio-item">
+          <p class="audio-item__title">{title}</p>
+          <audio controls preload="none" src="{href}"></audio>
+          <p class="audio-item__meta">{f'{desc} · ' if desc else ''}<a href="{href}" download>{dl}</a> · {size_html}</p>
+        </div>""")
+        elif it["kind"] == "video":
+            poster = f' poster="{rp}{url(it["thumb"])}"' if it.get("thumb") else ""
+            videos.append(f"""        <div class="video-item">
+          <video controls preload="none"{poster} playsinline><source src="{href}"></video>
+          <p class="video-item__meta">{title} · <a href="{href}" download>{dl}</a> · {size_html}</p>
+        </div>""")
+        elif it["kind"] == "image":
+            src = rp + url(it.get("thumb") or it["path"])
+            photos.append(f"""        <a href="{href}" class="gallery__item" data-lightbox><img src="{src}" alt="{title}" loading="lazy"></a>""")
+    out = []
+    for cls, group in (("document-list container--narrow" + (" mt-1" if after_list else ""), rows), ("audio-list container--narrow mt-3", audio),
+                       ("videos-grid mt-3", videos), ("gallery gallery--full mt-3", photos)):
+        if group:
+            out.append(f'        <div class="{cls}">\n' + "\n".join(group) + "\n        </div>")
+    return "\n".join(out)
+
+
+def branch_page(b: dict, lang: str) -> str:
+    folder = b["folder"]
+    depth = len(folder.relative_to(ROOT).parts)
+    lr = chrome.lang_root(lang, depth)
+    page_name = "index.en.html" if lang == "en" else "index.html"
+    title, desc, about = (pick(b, k, lang) for k in ("title", "description", "about"))
+    chain, a = [], b["parent"]
+    while a:
+        chain.append(a)
+        a = a["parent"]
+    top = chain[-1]
+    top_href = f"{lr}archive.html#{branch_anchor(top)}"
+    crumbs = "".join(
+        f' / <a href="{top_href if x is top else "../" * (i + 1) + ("index.html" if x["manual"] else page_name)}">{esc(pick(x, "title", lang))}</a>'
+        for i, x in reversed(list(enumerate(chain))))
+    up = chain[0]
+    back_href = top_href if up is top else "../" + ("index.html" if up["manual"] else page_name)
+    back = (f"Back to {pick(up, 'title', lang)}" if lang == "en" else f"חזרה אל {up['title']}")
+    about_html = f'      <div class="container--narrow mb-3">\n{paragraphs(about)}\n      </div>\n' if about else ""
+    body = f"""    {MARKER}
+    <div class="page-header">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="breadcrumb"><a href="{lr}archive.html">{'Archive' if lang == 'en' else 'ארכיון'}</a>{crumbs} / {esc(title)}</nav>
+        <h1>{esc(title)}</h1>
+        {f'<p class="page-header__desc">{esc(desc)}</p>' if desc else ''}
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+{about_html}{render_branch(b, lang, depth)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container text-center">
+        <a href="{back_href}" class="btn">{esc(back)}</a>
+      </div>
+    </section>"""
+    base = f"{rel(folder)}/"
+    has_photos = any(it["kind"] == "image" for it in b["items"])
+    return chrome.page(lang, depth, title, desc or first_paragraph(about) or title, "archive", body,
+                       canonical_path=url(base + ("index.en.html" if lang == "en" else "")),
+                       alt_path=url(base + ("" if lang == "en" else "index.en.html")),
+                       alt_url="index.html" if lang == "en" else "index.en.html",
+                       extra_scripts=f'  <script src="{chrome.asset_url(depth, "assets/js/gallery.js")}"></script>' if has_photos else "")
+
+
+def branch_anchor(top: dict) -> str:
+    """Section id on archive.html of a top-level branch."""
+    if top["name"] in BRANCH_SECTIONS:
+        return top["name"]
+    return "branch-" + hashlib.md5(top["name"].encode("utf-8")).hexdigest()[:8]
+
+
+def branch_public(b: dict) -> dict:
+    keys = ("kind", "title", "path", "sidecar", "source_sig")
+    return {"path": rel(b["folder"]), "name": branch_path(b), "title": b["title"], "visible": branch_visible(b),
+            "items": [{k: it.get(k) for k in keys} for it in b["items"] if it["kind"] != "link"],
+            "children": [branch_public(c) for c in b["children"]]}
+
+
+def build_branches() -> None:
+    """branches/<section>/… -> the archive page and the pages of its sub-branches."""
+    if not BRANCHES_DIR.exists():
+        return
+    manifest = BRANCHES_DIR / "manifest.json"
+    old_sigs: dict[str, str] = {}
+
+    def collect(bs: list[dict]) -> None:
+        for b in bs:
+            old_sigs.update({i["path"]: i["source_sig"] for i in b.get("items", []) if i.get("source_sig")})
+            collect(b.get("children", []))
+    if manifest.exists():
+        try:
+            collect(json.loads(manifest.read_text(encoding="utf-8")).get("branches", []))
+        except Exception:  # noqa: BLE001
+            pass
+    branches = []
+    for folder in sorted(p for p in BRANCHES_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        try:
+            b = scan_branch(folder, None, old_sigs)
+        except Exception as e:  # noqa: BLE001
+            report("error", f"לא הצלחתי לעבד את הענף {rel(folder)}: {e}", rel(folder))
+            b = None
+        if b:
+            branches.append(b)
+    rank = {name: i for i, name in enumerate(BRANCH_SECTIONS)}   # same order as on the archive page
+    branches.sort(key=lambda b: (rank.get(b["name"], len(rank)), order_key(b["order"], b["title"])))
+    for p in sorted(BRANCHES_DIR.iterdir()):
+        if p.is_file() and p.name != "manifest.json" and not p.name.startswith("."):
+            report("warn", f"הקובץ {p.name} הועלה לארכיון בלי ענף ולכן לא מוצג. להעלות אותו שוב דרך לוח הבקרה ← מסמך לארכיון", rel(p))
+    # `ענף: …` in the .txt of a file: shown in that branch. The file itself stays put, so links to it keep working.
+    for b in list(walk_branches(branches)):
+        for it in list(b["items"]):
+            if not it.get("move_to"):
+                continue
+            target = find_branch(branches, it["move_to"])
+            if target is None:
+                report("warn", f"ל-'{it['title']}' כתוב 'ענף: {it['move_to']}', אבל אין ענף (אחד) בשם הזה. בינתיים הוא נשאר ב-{branch_path(b)}", it["path"])
+            elif target is not b:
+                b["items"].remove(it)
+                target["items"].append(it)
+    kind_rank = {"link": 0}
+    for b in walk_branches(branches):
+        b["items"].sort(key=lambda i: (kind_rank.get(i["kind"], 1),) + (order_key(i["order"], i["title"]) if i["kind"] != "link" else ()))
+        b["children"].sort(key=lambda c: order_key(c["order"], c["title"]))
+        if b["parent"] is None or b["manual"]:
+            continue
+        if branch_visible(b):
+            write_text(b["folder"] / "index.html", branch_page(b, "he"))
+            write_text(b["folder"] / "index.en.html", branch_page(b, "en"))
+        else:
+            remove_generated(b["folder"], keep_thumbs=True)
+            report("ok", f"הענף '{branch_path(b)}' נוצר ומחכה למסמכים. הוא יופיע באתר כשיועלה אליו משהו", rel(b["folder"]))
+    write_json(manifest, {"branches": [branch_public(b) for b in branches]})
+    for lang, page, depth in (("he", ROOT / "archive.html", 0), ("en", ROOT / "en" / "archive.html", 1)):
+        by_name = {b["name"]: b for b in branches}
+        for name in BRANCH_SECTIONS:
+            inject(page, f"branch-{name}", render_branch(by_name[name], lang, depth, name != "family") if name in by_name else "")
+        extra = [f"""    <section id="{branch_anchor(b)}" class="section">
+      <div class="container">
+        <h2 class="mb-3">{esc(pick(b, 'title', lang))}</h2>
+{f'        <p class="mb-3">{esc(pick(b, "description", lang))}</p>' if b['description'] else ''}
+{render_branch(b, lang, depth)}
+      </div>
+    </section>""" for b in branches if b["name"] not in BRANCH_SECTIONS and branch_visible(b)]
+        inject(page, "branch-more", "\n".join(extra))
+    log(f"archive branches: {sum(1 for _ in walk_branches(branches))}")
+
+
 # ----------------------------------------------------------------------------- recordings (archive.org)
 
 def fetch_archive_org() -> list[dict] | None:
@@ -1792,7 +2221,7 @@ def build_inbox() -> None:
         if not p.is_file() or p.name in ROOT_KEEP or p.name.startswith("."):
             continue
         ext = p.suffix.lower()
-        if ext in (".pdf",) or ext in DOC_CONVERT_EXT:
+        if ext == ".pdf" or ext in EPUB_EXT | DOC_CONVERT_EXT:
             dest = ROOT / "books" / p.name
             msg = f"הקובץ '{p.name}' הועלה לתיקייה הראשית במקום ל-books/ — הועבר אוטומטית לספרים"
         elif ext in IMAGE_EXT or ext in HEIC_EXT or ext in VIDEO_EXT:
@@ -1801,6 +2230,9 @@ def build_inbox() -> None:
             dest = ROOT / "travel" / f"inbox-{today}" / p.name
             msg = f"התמונה '{p.name}' הועלתה לתיקייה הראשית — הועברה לגלריה travel/inbox-{today}"
         else:
+            if ext not in SITE_FILE_EXT:
+                report("warn", f"הקובץ '{p.name}' נמצא בתיקייה הראשית ולא מוצג באתר. "
+                               f"אם צריך אותו – להעלות דרך לוח הבקרה; אם לא – אפשר למחוק", rel(p))
             continue
         if dest.exists():
             report("warn", f"'{p.name}' בתיקייה הראשית כבר קיים ב-{rel(dest.parent)} — לא הועבר", rel(p))
@@ -1837,6 +2269,9 @@ def build_sitemap() -> None:
     for folder in sorted(p for p in TEACHERS_DIR.iterdir() if p.is_dir()):
         if (folder / "index.html").exists():
             pages.append((f"{rel(folder)}/", f"{rel(folder)}/index.en.html"))
+    for idx in sorted(BRANCHES_DIR.rglob("index.html")) if BRANCHES_DIR.exists() else []:   # archive sub-branches
+        if MARKER in idx.read_text(encoding="utf-8", errors="replace"):
+            pages.append((f"{rel(idx.parent)}/", f"{rel(idx.parent)}/index.en.html"))
     for dirname in BOOK_DIRS:   # books with their own page
         base = ROOT / dirname
         for folder in sorted(p for p in base.iterdir() if p.is_dir()) if base.exists() else []:
@@ -1899,11 +2334,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="report what would change without writing")
     ap.add_argument("--no-network", action="store_true", help="skip archive.org")
-    ap.add_argument("--only", default="", help="comma list: inbox,books,galleries,teachers,recordings,links,sitemap")
+    ap.add_argument("--only", default="", help="comma list: inbox,books,galleries,teachers,branches,recordings,links,sitemap")
     ap.add_argument("--check", action="store_true", help="run check_site.py afterwards and add its findings to the report")
     args = ap.parse_args(argv)
     DRY_RUN, NO_NETWORK = args.dry_run, args.no_network
-    steps = [s for s in args.only.split(",") if s] or ["inbox", "books", "galleries", "teachers", "recordings", "links", "sitemap"]
+    steps = [s for s in args.only.split(",") if s] or ["inbox", "books", "galleries", "teachers", "branches", "recordings", "links", "sitemap"]
     if args.check:
         steps.append("check")
     os.chdir(ROOT)
@@ -1914,7 +2349,7 @@ def main(argv=None) -> int:
             pass
     for step in steps:
         fn = {"inbox": build_inbox, "books": build_books, "galleries": build_galleries,
-              "teachers": build_teachers, "recordings": build_recordings, "links": build_links,
+              "teachers": build_teachers, "branches": build_branches, "recordings": build_recordings, "links": build_links,
               "sitemap": build_sitemap, "check": run_site_check}.get(step)
         if not fn:
             log(f"unknown step {step}")
