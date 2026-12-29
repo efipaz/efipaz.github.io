@@ -168,6 +168,16 @@ def clean_name(stem: str) -> str:
     return s
 
 
+def is_camera_name(stem: str) -> bool:
+    """IMG_1234, 20240502_101727, WhatsApp Image 2024-…: a name the device gave, not worth showing as a caption."""
+    s = clean_name(stem)
+    if re.fullmatch(r"(18|19|20)\d\d", s):
+        return False   # a bare year is something a person typed
+    if re.match(r"(whatsapp|screenshot|photo|image|signal)\b[\s\d.,()-]*(image|at|am|pm|[\s\d.,()-])*$", s, re.I):
+        return True
+    return bool(re.fullmatch(r"(img|image|dsc[nf]?|dscn|dcim|pict?|pxl|p|mvimg|gopr|scan)?[\s\d.,()-]*\d[\s\d.,()-]*([ ~-]?(wa|mp|edited|copy)\s?\d*)*", s, re.I))
+
+
 KEY_ALIASES = {
     "title": {"title", "כותרת", "שם", "name"},
     "description": {"description", "תיאור", "desc"},
@@ -1742,6 +1752,7 @@ def scan_branch_files(folder: Path, top: bool, old_sigs: dict[str, str]) -> list
             "title": meta.get("title") or (html_title(p) if kind == "html" else clean_name(p.stem)),
             "title_en": meta.get("title_en") or "",
             "description": meta.get("description") or "", "description_en": meta.get("description_en") or "",
+            "caption": bool(meta.get("title") or meta.get("title_en")) or not is_camera_name(p.stem),
             "order": meta.get("order") or "", "move_to": meta.get("branch") or "",
             "size_kb": round(p.stat().st_size / 1024),
             "sidecar": rel(sidecar) if sidecar else None,
@@ -1904,7 +1915,12 @@ def render_branch(b: dict, lang: str, depth: int, after_list: bool = False) -> s
         </div>""")
         elif it["kind"] == "image":
             src = rp + url(it.get("thumb") or it["path"])
-            photos.append(f"""        <a href="{href}" class="gallery__item" data-lightbox><img src="{src}" alt="{title}" loading="lazy"></a>""")
+            text = "".join(f'<span class="{cls}" dir="auto">{t}</span>' for cls, t in (
+                ("gallery__caption-title", title if it.get("caption") else ""), ("gallery__caption-desc", desc)) if t)
+            caption = f'\n          <figcaption class="gallery__caption">{text}</figcaption>' if text else ""
+            photos.append(f"""        <figure class="gallery__figure">
+          <a href="{href}" class="gallery__item" data-lightbox><img src="{src}" alt="{title}" loading="lazy"></a>{caption}
+        </figure>""")
     out = []
     for cls, group in (("document-list container--narrow" + (" mt-1" if after_list else ""), rows), ("audio-list container--narrow mt-3", audio),
                        ("videos-grid mt-3", videos), ("gallery gallery--full mt-3", photos)):

@@ -973,6 +973,13 @@ blockquote, .quote {
   transition: opacity 0.3s ease, filter 0.4s ease, transform 0.4s ease;
 }
 
+/* תמונה עם כותרת מתחתיה (ענפי הארכיון) */
+.gallery__figure { margin: 0; min-width: 0; }
+.gallery__figure .gallery__item { display: block; }
+.gallery__caption { padding: var(--space-xs) 0; font-size: 0.9rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.gallery__caption-title, .gallery__caption-desc { display: block; text-align: center; }
+.gallery__caption-desc { font-size: 0.8rem; color: var(--color-text-light); white-space: pre-line; }
+
 /* אפקט fade-in אופציונלי כש-JS פעיל */
 .gallery__item img.loading {
   opacity: 0;
@@ -1173,6 +1180,27 @@ blockquote, .quote {
   font-size: 0.9rem;
   opacity: 0.7;
 }
+
+/* כותרת התמונה, מעל המונה. התמונה מתכווצת כדי לא להסתתר מאחוריה */
+.lightbox__caption {
+  position: absolute;
+  bottom: calc(var(--space-md) + 1.8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  max-height: 14vh;
+  overflow-y: auto;
+  color: var(--color-bg);
+  text-align: center;
+  line-height: 1.4;
+}
+.lightbox__caption[hidden] { display: none; }
+.lightbox__caption b, .lightbox__caption span { display: block; text-align: center; }
+.lightbox__caption b { font-weight: 500; }
+.lightbox__caption span { font-size: 0.85rem; opacity: 0.8; white-space: pre-line; }
+.lightbox--captioned .lightbox__content { margin-bottom: 14vh; }
+.lightbox--captioned .lightbox__img { max-height: 68vh; }
+.lightbox--captioned .lightbox__swipe-hint { display: none; }
 
 /* מובייל */
 @media (max-width: 768px) {
