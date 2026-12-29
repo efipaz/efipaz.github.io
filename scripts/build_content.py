@@ -66,6 +66,7 @@ BOOK_DIRS = {"books": {"he": "ספרים", "en": "Books"}, "transcripts": {"he":
 TRAVEL_DIR = ROOT / "travel"
 TEACHERS_DIR = ROOT / "teachers"
 BRANCHES_DIR = ROOT / "branches"   # new material for the archive page, see build_branches()
+CAPTIONS_PREFIX = "כותרות"   # branches/כותרות <date>.txt: photo titles saved from admin.html
 REPORT_MD = ROOT / "content-report.md"
 REPORT_JSON = ROOT / "assets" / "data" / "content-report.json"
 RECORDINGS_MANIFEST = ROOT / "recordings" / "manifest.json"
@@ -1696,6 +1697,28 @@ def branch_links(info: dict) -> list[dict]:
     return out
 
 
+def read_captions() -> dict[str, str]:
+    """Titles of archive photos, saved from admin.html as branches/כותרות <date time>.txt with lines `family/x.jpg | title`.
+    Every save is a new file with only what changed (GitHub can prefill a new file, not an existing one): the latest wins."""
+    captions: dict[str, str] = {}
+    for p in sorted(BRANCHES_DIR.glob(CAPTIONS_PREFIX + "*.txt")):
+        try:
+            for ln in read_text_tolerant(p).splitlines():
+                path, sep, title = ln.partition("|")
+                if sep and path.strip():
+                    captions[unicodedata.normalize("NFC", "branches/" + path.strip())] = title.strip()
+        except Exception as e:  # noqa: BLE001
+            report("warn", f"לא הצלחתי לקרוא את {rel(p)}: {e}", rel(p))
+    return captions
+
+
+def photo_caption(it: dict, lang: str) -> str:
+    """What is written under a photo: its title, unless that is only a file name a device gave, or Efi erased it."""
+    stem = clean_name(Path(it["path"]).stem)
+    title = pick(it, "title", lang)
+    return "" if it.get("untitled") or (title == stem and is_camera_name(stem)) else title
+
+
 def scan_branch_files(folder: Path, top: bool, old_sigs: dict[str, str]) -> list[dict]:
     """Everything Efi uploaded to one branch folder. Nothing is dropped silently: what cannot be shown is reported."""
     files = sorted(p for p in folder.iterdir() if p.is_file() and not p.name.startswith("."))
@@ -1922,10 +1945,9 @@ def render_branch(b: dict, lang: str, depth: int, after_list: bool = False) -> s
         </div>""")
         elif it["kind"] == "image":
             src = rp + url(it.get("thumb") or it["path"])
-            stem = clean_name(Path(it["path"]).stem)
-            unnamed = pick(it, "title", lang) == stem and is_camera_name(stem)
+            caption_title = esc(photo_caption(it, lang))
             # aria-hidden: the same words are already the alt text of the photo
-            text = "" if unnamed else f'<span class="gallery__caption-title" dir="auto" aria-hidden="true">{title}</span>'
+            text = f'<span class="gallery__caption-title" dir="auto" aria-hidden="true">{caption_title}</span>' if caption_title else ""
             text += f'<span class="gallery__caption-desc" dir="auto">{desc}</span>' if desc else ""
             caption = f'\n          <figcaption class="gallery__caption">{text}</figcaption>' if text else ""
             photos.append(f"""        <figure class="gallery__figure">
@@ -1997,7 +2019,8 @@ def branch_anchor(top: dict) -> str:
 def branch_public(b: dict) -> dict:
     keys = ("kind", "title", "path", "thumb", "sidecar", "source_sig")
     return {"path": rel(b["folder"]), "name": branch_path(b), "title": b["title"], "visible": branch_visible(b),
-            "items": [{k: it.get(k) for k in keys} for it in b["items"] if it["kind"] != "link"],
+            "items": [{k: it.get(k) for k in keys} | ({"caption": photo_caption(it, "he")} if it["kind"] == "image" else {})
+                      for it in b["items"] if it["kind"] != "link"],
             "children": [branch_public(c) for c in b["children"]]}
 
 
@@ -2029,8 +2052,16 @@ def build_branches() -> None:
     rank = {name: i for i, name in enumerate(BRANCH_SECTIONS)}   # same order as on the archive page
     branches.sort(key=lambda b: (rank.get(b["name"], len(rank)), order_key(b["order"], b["title"])))
     for p in sorted(BRANCHES_DIR.iterdir()):
-        if p.is_file() and p.name != "manifest.json" and not p.name.startswith("."):
+        if p.is_file() and p.name != "manifest.json" and not p.name.startswith((".", CAPTIONS_PREFIX)):
             report("warn", f"הקובץ {p.name} הועלה לארכיון בלי ענף ולכן לא מוצג. להעלות אותו שוב דרך לוח הבקרה ← מסמך לארכיון", rel(p))
+    captions = read_captions()
+    for b in walk_branches(branches):
+        for it in b["items"]:
+            title = captions.get(unicodedata.normalize("NFC", it["path"])) if it["kind"] == "image" else None
+            if title:
+                it["title"] = title
+            elif title == "":
+                it["untitled"] = True
     # `ענף: …` in the .txt of a file: shown in that branch. The file itself stays put, so links to it keep working.
     for b in list(walk_branches(branches)):
         for it in list(b["items"]):

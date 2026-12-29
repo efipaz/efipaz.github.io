@@ -1481,12 +1481,11 @@ blockquote, .quote {
 .admin__list { list-style: none; padding: 0; }
 .admin__list li { padding: var(--space-xs) 0; border-bottom: 1px solid var(--color-border); }
 .admin__list li a { border: none; }
-.admin__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-sm); }
-.admin__photo { font: inherit; font-size: 1rem; padding: var(--space-xs); background: var(--color-bg); color: var(--color-text); border: 3px solid var(--color-border); cursor: pointer; overflow-wrap: anywhere; }
-.admin__photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: var(--space-xs); }
-.admin__photo span { display: block; text-align: center; }
-.admin__photo:hover, .admin__photo:focus-visible { border-color: var(--color-text); }
-.admin__photo[aria-pressed="true"] { border-color: var(--color-accent); }
+.admin__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space-sm); }
+.admin__photo { display: block; padding: var(--space-xs); background: var(--color-bg); border: 1px solid var(--color-border); }
+.admin__photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--color-bg-alt); margin-bottom: var(--space-xs); }
+.admin__photo input.is-changed { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.admin__save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; background: var(--color-bg-alt); }
 .admin__note { font-size: 1rem; color: var(--color-text-light); }
 
 /* יעדי מגע בגודל מספק (44px) */
