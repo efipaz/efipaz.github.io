@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1f5772d1">
+  <link rel="stylesheet" href="style.css?v=9de5df27">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
 </head>
 <body>
@@ -89,6 +89,11 @@
           <span class="admin__icon" aria-hidden="true">🗄️</span>
           <span>מסמך לארכיון</span>
           <small>משפחה, אתיקה, כסף, ייעוץ</small>
+        </button>
+        <button type="button" class="admin__btn" data-panel="caption" aria-expanded="false" aria-controls="panel-caption">
+          <span class="admin__icon" aria-hidden="true">🏷️</span>
+          <span>כותרת לתמונה</span>
+          <small>לתמונות בארכיון</small>
         </button>
         <button type="button" class="admin__btn" data-panel="branch" aria-expanded="false" aria-controls="panel-branch">
           <span class="admin__icon" aria-hidden="true">🌿</span>
@@ -197,9 +202,27 @@
         <select id="archive-select" class="admin__select"><option value="">בוחרים ענף…</option></select>
         <p class="mt-2"><a class="btn btn--filled btn--big" id="archive-upload" href="#" target="_blank" rel="noopener">להעלאת מסמכים →</a></p>
         <p class="admin__note">מתאים: PDF, Word, תמונות, הקלטות (mp3), סרטונים (mp4), עמודי HTML ו-EPUB. אקסל ומצגות – לשמור קודם כ-PDF.</p>
-        <p class="admin__note"><b>כותרת לתמונה:</b> שם הקובץ מופיע מתחת לתמונה, אז כדאי לתת לקובץ שם ברור לפני ההעלאה. לשנות אחר כך: 'לתקן טקסט' ← בוחרים את התמונה ← כותבים אחרי <b>כותרת:</b>.</p>
+        <p class="admin__note"><b>כותרת לתמונה:</b> שם הקובץ מופיע מתחת לתמונה, אז כדאי לתת לקובץ שם ברור לפני ההעלאה. לשנות אחר כך: הכפתור <b>כותרת לתמונה</b>.</p>
         <p class="admin__note">לתת למסמך כותרת, או <b>להעביר אותו לענף אחר</b>: 'לתקן טקסט' ← בוחרים את המסמך ← משנים את השורה <b>ענף:</b>.</p>
         <p class="admin__note"><b>האתר פתוח לכולם</b>, וגם קובץ שנמחק ממנו נשאר בהיסטוריה של GitHub. לא מעלים תעודות או פרטים אישיים של בני משפחה.</p>
+      </div>
+      <div class="admin__panel" id="panel-caption" hidden>
+        <h3>כותרת לתמונה</h3>
+        <ol class="admin__steps">
+            <li>לוחצים על התמונה.</li>
+            <li>כותבים את הכותרת, ולוחצים על הכפתור שמתחתיה.</li>
+            <li>נפתח מסך GitHub, והכל כבר כתוב שם. רק לוחצים על <b>Commit changes</b>, ועוד פעם <b>Commit changes</b> בחלון הקטן שנפתח.</li>
+        </ol>
+        <div class="admin__photos" id="caption-photos"><p>טוען…</p></div>
+        <div id="caption-form" class="mt-2" hidden>
+          <div id="caption-new">
+            <label for="caption-title">הכותרת לתמונה שבחרת:</label>
+            <input type="text" id="caption-title" dir="auto" maxlength="150" autocomplete="off">
+          </div>
+          <p id="caption-edit" hidden>לתמונה הזאת כבר כתבת כותרת. במסך שייפתח מוחקים את הכותרת הישנה, כותבים במקומה חדשה, ולוחצים <b>Commit changes</b>.</p>
+          <p class="mt-2"><a class="btn btn--filled btn--big" id="caption-save" target="_blank" rel="noopener">לשמור את הכותרת →</a></p>
+        </div>
+        <p class="admin__note">הכותרת מופיעה באתר תוך כמה דקות. תמונה שלא כתבת לה כותרת מוצגת עם שם הקובץ שלה.</p>
       </div>
       <div class="admin__panel" id="panel-branch" hidden>
         <h3>ענף משנה בארכיון</h3>
@@ -367,6 +390,44 @@
         (list || []).forEach(function (b) { b.depth = depth || 0; out.push(b); out = out.concat(branches(b.children, b.depth + 1)); });
         return out;
       }
+      // caption for an archive photo: pick it, type, and GitHub opens with the text file ready
+      var cbox = document.getElementById('caption-photos');
+      var ctitle = document.getElementById('caption-title');
+      var cphoto = null;
+      function setCaption() {
+        if (!cphoto) return;
+        var t = ctitle.value.replace(/\s+/g, ' ').trim();
+        var href = cphoto.sidecar ? GH + '/edit/main/' + enc(cphoto.sidecar)
+          : t ? GH + '/new/main?filename=' + encodeURIComponent(cphoto.path.replace(/\.[^.\/]+$/, '.txt')) + '&value=' + encodeURIComponent('כותרת: ' + t + '\n') : null;
+        setHref(document.getElementById('caption-save'), href);
+      }
+      function pickPhoto(item, btn) {
+        cphoto = item;
+        cbox.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
+        document.getElementById('caption-form').hidden = false;
+        document.getElementById('caption-new').hidden = !!item.sidecar;
+        document.getElementById('caption-edit').hidden = !item.sidecar;
+        document.getElementById('caption-save').textContent = item.sidecar ? 'לתקן את הכותרת →' : 'לשמור את הכותרת →';
+        ctitle.value = '';
+        setCaption();
+        document.getElementById('caption-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!item.sidecar) ctitle.focus({ preventScroll: true });
+      }
+      function listPhotos(all) {
+        cbox.innerHTML = '';
+        all.forEach(function (b) {
+          (b.items || []).filter(function (i) { return i.kind === 'image'; }).forEach(function (i) {
+            var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'admin__photo'; btn.setAttribute('aria-pressed', 'false');
+            var img = document.createElement('img'); img.src = enc(i.thumb || i.path); img.alt = ''; img.loading = 'lazy'; btn.appendChild(img);
+            var s = document.createElement('span'); s.dir = 'auto'; s.textContent = i.title; btn.appendChild(s);
+            btn.addEventListener('click', function () { pickPhoto(i, btn); });
+            cbox.appendChild(btn);
+          });
+        });
+        if (!cbox.children.length) cbox.innerHTML = '<p>עדיין אין תמונות בארכיון.</p>';
+      }
+      ctitle.addEventListener('input', setCaption);
+
       function setArchive() { setHref(aup, asel.value ? GH + '/upload/main/' + enc(asel.value) : null); }
       function setBranch() {
         var title = clean(bname.value);
@@ -382,8 +443,8 @@
             var o = document.createElement('option'); o.value = b.path; o.textContent = (b.depth ? '↳ ' : '') + b.name.split('/').join(' ← '); s.appendChild(o);
           });
         });
-        setArchive(); setBranch();
-      }).catch(function () { asel.innerHTML = bparent.innerHTML = '<option value="">לא הצלחתי לטעון את רשימת הענפים</option>'; setArchive(); setBranch(); });
+        setArchive(); setBranch(); listPhotos(branches(m.branches));
+      }).catch(function () { cbox.innerHTML = '<p>לא הצלחתי לטעון את רשימת התמונות</p>'; asel.innerHTML = bparent.innerHTML = '<option value="">לא הצלחתי לטעון את רשימת הענפים</option>'; setArchive(); setBranch(); });
       asel.addEventListener('change', setArchive);
       bname.addEventListener('input', setBranch); bparent.addEventListener('change', setBranch); setArchive(); setBranch();
 

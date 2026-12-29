@@ -1984,7 +1984,7 @@ def branch_anchor(top: dict) -> str:
 
 
 def branch_public(b: dict) -> dict:
-    keys = ("kind", "title", "path", "sidecar", "source_sig")
+    keys = ("kind", "title", "path", "thumb", "sidecar", "source_sig")
     return {"path": rel(b["folder"]), "name": branch_path(b), "title": b["title"], "visible": branch_visible(b),
             "items": [{k: it.get(k) for k in keys} for it in b["items"] if it["kind"] != "link"],
             "children": [branch_public(c) for c in b["children"]]}
