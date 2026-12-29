@@ -978,7 +978,7 @@ blockquote, .quote {
 .gallery__figure .gallery__item { display: block; }
 .gallery__caption { padding: var(--space-xs) 0; font-size: 0.9rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
 .gallery__caption-title, .gallery__caption-desc { display: block; text-align: center; }
-.gallery__caption-desc { font-size: 0.8rem; color: var(--color-text-light); white-space: pre-line; }
+.gallery__caption-desc { font-size: 0.8rem; color: var(--color-text-light); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }  /* the whole text is in the lightbox */
 
 /* אפקט fade-in אופציונלי כש-JS פעיל */
 .gallery__item img.loading {
@@ -1190,6 +1190,7 @@ blockquote, .quote {
   width: 90vw;
   max-height: 14vh;
   overflow-y: auto;
+  overflow-wrap: anywhere;
   color: var(--color-bg);
   text-align: center;
   line-height: 1.4;
@@ -1198,8 +1199,9 @@ blockquote, .quote {
 .lightbox__caption b, .lightbox__caption span { display: block; text-align: center; }
 .lightbox__caption b { font-weight: 500; }
 .lightbox__caption span { font-size: 0.85rem; opacity: 0.8; white-space: pre-line; }
-.lightbox--captioned .lightbox__content { margin-bottom: 14vh; }
-.lightbox--captioned .lightbox__img { max-height: 68vh; }
+.lightbox--captioned { --caption-space: calc(14vh + var(--space-md) + 2.3rem); }  /* the tallest caption + the counter under it */
+.lightbox--captioned .lightbox__content { margin-bottom: var(--caption-space); }
+.lightbox--captioned .lightbox__img, .lightbox--captioned .lightbox__video { max-height: calc(100vh - var(--caption-space) - 1rem); }
 .lightbox--captioned .lightbox__swipe-hint { display: none; }
 
 /* מובייל */

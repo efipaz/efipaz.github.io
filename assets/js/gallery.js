@@ -38,7 +38,7 @@
       '<button type="button" class="lightbox__close" aria-label="' + T.close + '"></button>' +
       '<button type="button" class="lightbox__prev" aria-label="' + T.prev + '"></button>' +
       '<button type="button" class="lightbox__next" aria-label="' + T.next + '"></button>' +
-      '<div class="lightbox__caption" hidden><b dir="auto"></b><span dir="auto"></span></div>' +
+      '<div class="lightbox__caption" aria-live="polite" hidden><b dir="auto"></b><span dir="auto"></span></div>' +
       '<div class="lightbox__counter" aria-live="polite"></div>' +
       '<a class="lightbox__open" href="#" target="_blank" rel="noopener">' + T.open + '</a>' +
       '<div class="lightbox__swipe-hint">' + T.hint + '</div>';

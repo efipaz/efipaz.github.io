@@ -168,14 +168,22 @@ def clean_name(stem: str) -> str:
     return s
 
 
+DEVICE_WORDS = set("img image images photo picture pic pict dsc dscn dscf dscs dcim pxl mvimg gopr dji scan screenshot whatsapp "
+                   "telegram signal received תמונה סריקה צילום".split())
+FILLER_WORDS = set("e p fb wa at am pm mp hdr night portrait edited copy burst cover של בשעה מסך עותק".split())
+
+
 def is_camera_name(stem: str) -> bool:
-    """IMG_1234, 20240502_101727, WhatsApp Image 2024-…: a name the device gave, not worth showing as a caption."""
-    s = clean_name(stem)
-    if re.fullmatch(r"(18|19|20)\d\d", s):
-        return False   # a bare year is something a person typed
-    if re.match(r"(whatsapp|screenshot|photo|image|signal)\b[\s\d.,()-]*(image|at|am|pm|[\s\d.,()-])*$", s, re.I):
+    """IMG_1234, 20240502_101727, WhatsApp Image 2024-…: a file name the device gave, not worth showing as a caption.
+    One word of a person ("סבתא 20240502") is enough to show it. For file names only: a title Efi typed is always shown."""
+    s = clean_name(stem).lower()
+    if re.fullmatch(r"\d{1,3}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", s):
         return True
-    return bool(re.fullmatch(r"(img|image|dsc[nf]?|dscn|dcim|pict?|pxl|p|mvimg|gopr|scan)?[\s\d.,()-]*\d[\s\d.,()-]*([ ~-]?(wa|mp|edited|copy)\s?\d*)*", s, re.I))
+    if re.match(r"(screenshot|צילום מסך)\b.*\d{4}-?\d\d", s):
+        return True   # may end with the name of the app
+    s = re.sub(r"\b(?=[a-f]*\d)[0-9a-f]{8}$", " 00000000", s)   # the hash WhatsApp adds
+    words = set(re.findall(r"[^\W\d_]+", s))
+    return words <= DEVICE_WORDS | FILLER_WORDS and bool(words & DEVICE_WORDS or re.search(r"\d{6}", s))
 
 
 KEY_ALIASES = {
@@ -1914,8 +1922,11 @@ def render_branch(b: dict, lang: str, depth: int, after_list: bool = False) -> s
         </div>""")
         elif it["kind"] == "image":
             src = rp + url(it.get("thumb") or it["path"])
-            text = "".join(f'<span class="{cls}" dir="auto">{t}</span>' for cls, t in (
-                ("gallery__caption-title", "" if is_camera_name(pick(it, "title", lang)) else title), ("gallery__caption-desc", desc)) if t)
+            stem = clean_name(Path(it["path"]).stem)
+            unnamed = pick(it, "title", lang) == stem and is_camera_name(stem)
+            # aria-hidden: the same words are already the alt text of the photo
+            text = "" if unnamed else f'<span class="gallery__caption-title" dir="auto" aria-hidden="true">{title}</span>'
+            text += f'<span class="gallery__caption-desc" dir="auto">{desc}</span>' if desc else ""
             caption = f'\n          <figcaption class="gallery__caption">{text}</figcaption>' if text else ""
             photos.append(f"""        <figure class="gallery__figure">
           <a href="{href}" class="gallery__item" data-lightbox><img src="{src}" alt="{title}" loading="lazy"></a>{caption}
