@@ -36,7 +36,29 @@
      "name": "משפחה/גניאולוגיה",
      "title": "גניאולוגיה",
      "visible": true,
-     "items": [],
+     "items": [
+      {
+       "kind": "image",
+       "title": "Ostrowiec 064",
+       "path": "branches/family/גניאולוגיה/Ostrowiec 064.jpg",
+       "sidecar": null,
+       "source_sig": null
+      },
+      {
+       "kind": "pdf",
+       "title": "משפחת פז - עץ ומסמכים",
+       "path": "branches/family/גניאולוגיה/משפחת פז - עץ ומסמכים.pdf",
+       "sidecar": null,
+       "source_sig": null
+      },
+      {
+       "kind": "image",
+       "title": "תעודת נישואין הורים",
+       "path": "branches/family/גניאולוגיה/תעודת נישואין הורים.jpg",
+       "sidecar": null,
+       "source_sig": null
+      }
+     ],
      "children": []
     },
     {
