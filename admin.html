@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=cb44affe">
+  <link rel="stylesheet" href="style.css?v=4f0c275c">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
 </head>
 <body>
@@ -400,7 +400,7 @@
         var base = GH + '/new/main?filename=' + encodeURIComponent('branches/כותרות ' + stamp() + '.txt') + '&value=';
         var text = '', n = 0, left = 0;
         batch = [];
-        cbox.querySelectorAll('input').forEach(function (i) {
+        cbox.querySelectorAll('textarea').forEach(function (i) {
           var t = oneLine(i.value), changed = t !== i.dataset.saved;
           i.classList.toggle('is-changed', changed);
           if (!changed) return;
@@ -420,7 +420,7 @@
           (b.items || []).filter(function (i) { return i.kind === 'image'; }).forEach(function (i) {
             var box = document.createElement('label'); box.className = 'admin__photo';
             var img = document.createElement('img'); img.src = enc(i.thumb || i.path); img.alt = 'כותרת לתמונה ' + i.title; img.loading = 'lazy'; box.appendChild(img);
-            var inp = document.createElement('input'); inp.type = 'text'; inp.dir = 'auto'; inp.maxLength = 150; inp.autocomplete = 'off'; inp.placeholder = 'לכתוב כאן כותרת';
+            var inp = document.createElement('textarea'); inp.rows = 2; inp.dir = 'auto'; inp.maxLength = 150; inp.autocomplete = 'off'; inp.placeholder = 'לכתוב כאן כותרת';
             inp.value = inp.dataset.saved = i.caption || ''; inp.dataset.path = i.path; box.appendChild(inp);
             inp.addEventListener('input', setCaptions);
             cbox.appendChild(box);

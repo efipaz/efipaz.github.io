@@ -1484,7 +1484,8 @@ blockquote, .quote {
 .admin__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space-sm); }
 .admin__photo { display: block; padding: var(--space-xs); background: var(--color-bg); border: 1px solid var(--color-border); }
 .admin__photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--color-bg-alt); margin-bottom: var(--space-xs); }
-.admin__photo input.is-changed { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.admin__photo textarea { display: block; width: 100%; font: inherit; font-size: 1rem; line-height: 1.4; padding: var(--space-xs); border: 1px solid var(--color-text); background: var(--color-bg); color: var(--color-text); resize: vertical; }
+.admin__photo textarea.is-changed { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .admin__save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; background: var(--color-bg-alt); }
 .admin__note { font-size: 1rem; color: var(--color-text-light); }
 
