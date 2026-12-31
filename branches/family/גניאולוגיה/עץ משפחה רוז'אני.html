@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>עץ משפחה אינטראקטיבי — רבי יוסף צבי הלוי רוז'אני ואפרים בנו</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-parchment: #faf7f2;
+      --ink-primary: #1e293b;
+      --ink-muted: #475569;
+      --gold-accent: #b45309;
+      --gold-soft: #fef3c7;
+      --indigo-core: #1e3a5f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-parchment);
+      color: var(--ink-primary);
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-serif-he {
+      font-family: 'Frank Ruhl Libre', Georgia, serif;
+    }
+    .tree-viewport {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.22) 1px, transparent 0);
+      background-size: 24px 24px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .tree-viewport:active {
+      cursor: grabbing;
+    }
+    .node-card {
+      position: absolute;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.25s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    .node-card:hover {
+      transform: translateY(-2px);
+      z-index: 25;
+    }
+    .node-card.is-selected {
+      box-shadow: 0 0 0 3px #d97706, 0 12px 24px -6px rgba(30, 58, 95, 0.25);
+      z-index: 30;
+    }
+    .node-card.is-dimmed {
+      opacity: 0.26;
+    }
+    .node-card.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .core-glow {
+      background: linear-gradient(135deg, #1e3a5f 0%, #172554 100%);
+      border: 2px solid #d97706;
+      color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(30, 58, 95, 0.35), 0 0 0 1px rgba(217, 119, 6, 0.3);
+    }
+    .core-glow.is-selected {
+      box-shadow: 0 0 0 4px #f59e0b, 0 16px 30px -6px rgba(30, 58, 95, 0.45);
+    }
+    .zuzi-highlight {
+      background: #fffbeb;
+      border: 2.5px solid #1e3a5f;
+      color: #0f172a;
+      box-shadow: 0 6px 16px -4px rgba(30, 58, 95, 0.2);
+    }
+    .edge-path {
+      transition: opacity 0.25s ease;
+    }
+    .edge-path.is-dimmed {
+      opacity: 0.2;
+    }
+    .edge-path.is-hidden {
+      opacity: 0;
+    }
+    .detail-scroll::-webkit-scrollbar { width: 6px; }
+    .detail-scroll::-webkit-scrollbar-track { background: transparent; }
+    .detail-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-amber-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-amber-500/70 flex items-center justify-center text-amber-400 font-serif-he text-xl font-bold shadow-sm shrink-0">
+          ע
+        </div>
+        <div>
+          <h1 class="font-serif-he text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            עץ משפחת רוז'אני (לנדא) — ר' יוסף צבי הלוי, אפרים וצאצאיו
+          </h1>
+          <p class="text-xs text-slate-500">
+            משולב עם תרשים רוזני לנדא, כתובה (1925), מצבת אוסטרובייץ, מכתבי המשפחה וארכיוני טורובין
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="מצב תצוגה">
+          <button id="btnViewAll" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">
+            כל העץ
+          </button>
+          <button id="btnViewCore" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
+            מיקוד: יוסף צבי, אפרים וילדיו
+          </button>
+        </div>
+
+        <button id="btnToggleHypotheses" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition flex items-center gap-1.5">
+          <span id="hypoDot" class="w-2 h-2 rounded-full bg-amber-600"></span>
+          <span>מסורות ופערים: מוצג</span>
+        </button>
+
+        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white overflow-hidden">
+          <button id="btnZoomIn" type="button" title="הגדל" class="px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 border-l border-slate-200">+</button>
+          <button id="btnZoomReset" type="button" title="התאם למסך" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 border-l border-slate-200">התאם</button>
+          <button id="btnZoomOut" type="button" title="הקטן" class="px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">−</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
+
+    <!-- Tree Canvas Area -->
+    <section class="flex-1 flex flex-col relative min-h-[540px] lg:min-h-[calc(100vh-72px)] border-b lg:border-b-0 lg:border-l border-amber-200/70">
+
+      <!-- Quick Focus Strip + Legend -->
+      <div class="px-4 py-2 bg-amber-50/70 border-b border-amber-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3 text-slate-700">
+          <span class="inline-flex items-center gap-1.5 font-medium">
+            <span class="w-3 h-3 rounded bg-slate-900 border border-amber-500 inline-block"></span>
+            מוקד מרכזי
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-4 h-0.5 bg-slate-700 inline-block"></span>
+            קשר מאומת
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-4 border-t-2 border-dashed border-amber-600 inline-block"></span>
+            מסורת / פער פתוח
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-slate-500 hidden sm:inline">קפיצה מהירה:</span>
+          <button id="jumpYosef" type="button" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 hover:bg-slate-700 font-medium transition">
+            ★ ר' יוסף צבי
+          </button>
+          <button id="jumpEfraim" type="button" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 hover:bg-slate-700 font-medium transition">
+            ★ אפרים בנו
+          </button>
+          <button id="jumpZuzi" type="button" class="px-2 py-0.5 rounded-full bg-amber-100 text-slate-900 border border-slate-800 hover:bg-amber-200 font-medium transition">
+            זוזי (אסתר הדסה)
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Pan/Zoom Stage -->
+      <div id="treeViewport" class="tree-viewport flex-1 relative overflow-hidden min-h-[480px]">
+        <div id="treeStage" style="position:absolute; top:0; left:0; width:1340px; height:940px; transform-origin: 0 0;">
+          <svg id="treeSvg" width="1340" height="940" viewBox="0 0 1340 940" class="absolute inset-0 pointer-events-none"></svg>
+          <div id="treeNodes" class="absolute inset-0"></div>
+        </div>
+
+        <div class="absolute bottom-3 right-3 bg-white/90 backdrop-blur border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] text-slate-500 shadow-sm pointer-events-none">
+          לחץ על כל כרטיס לפרטים ומקורות • גרור להזזה
+        </div>
+      </div>
+    </section>
+
+    <!-- Details Side Panel -->
+    <aside id="detailPanel" class="w-full lg:w-96 bg-white flex flex-col lg:max-h-[calc(100vh-72px)] lg:sticky lg:top-[68px]">
+      <div id="detailContent" class="p-5 detail-scroll overflow-y-auto flex-1"></div>
+    </aside>
+  </main>
+
+  <script>
+    const STAGE_W = 1340;
+    const STAGE_H = 940;
+
+    const STATUS_META = {
+      core: {
+        label: 'מוקד מרכזי בעץ',
+        badgeClass: 'bg-amber-100 text-amber-900 border border-amber-300'
+      },
+      verified: {
+        label: 'מאומת במקורות ובתרשים',
+        badgeClass: 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+      },
+      tradition: {
+        label: 'מסורת / תיעוד חלקי',
+        badgeClass: 'bg-amber-50 text-amber-800 border border-amber-200'
+      },
+      gap: {
+        label: 'פער מחקרי פתוח',
+        badgeClass: 'bg-rose-50 text-rose-800 border border-rose-200'
+      },
+      disputed: {
+        label: 'ענף מקביל (בלבול במקורות)',
+        badgeClass: 'bg-purple-50 text-purple-800 border border-purple-200'
+      }
+    };
+
+    const PEOPLE = [
+      // Row 0: Ancestral / Traditions
+      {
+        id: 'guterman_branch',
+        name: 'ר׳ יעקב אריה מרדזימין ← ר׳ לוי יצחק גוטרמן',
+        subtitle: 'הרב מסירטשינא → חנה גרינפלד (לפי התרשים)',
+        dates: 'מסורת תרשים משפחתי',
+        role: 'ענף גוטרמן (קשר לחנה גרינפלד)',
+        status: 'tradition',
+        isHypothesis: true,
+        isCoreAxis: false,
+        x: 70, y: 24, w: 290, h: 94,
+        summary: 'בתרשים "רוזני לנדא" מוצג קשר מרבי יעקב אריה מרדזימין דרך רבי לוי יצחק גוטרמן (הרב מסירטשינא) אל חנה גרינפלד (אשת ר׳ יוסף צבי), בעוד שב"מידע מיענקלה" שורטט קשר אל הדסה.',
+        details: [
+          'הסכמת רבי לוי יצחק גוטרמן מסירטשינא (נפטר תרס״ה) מופיעה ב"ברכת יוסף" (עמ׳ 6) בצמוד להסכמת הרב אליהו הלוי לנדא מטורובין.',
+          'ב"מידע מיענקלה" נרשם כי חנה (1842–1922) היא בת אסתר רחל גרינפלד מאוסטרובייץ.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'מידע מיענקלה.doc', 'ברכת יוסף (עמ׳ 6)']
+      },
+      {
+        id: 'noda_biyehuda',
+        name: 'רבי יחזקאל הלוי לנדא',
+        subtitle: '״הנודע ביהודה״ והצל״ח — אב״ד פראג',
+        dates: '1713–1793 (תע״ג–תקנ״ג)',
+        role: 'אב השושלת לפי מסורת הייחוס מ-1888',
+        status: 'tradition',
+        isHypothesis: true,
+        isCoreAxis: true,
+        x: 505, y: 24, w: 330, h: 94,
+        summary: 'מגדולי הפוסקים במאה ה-18. בהסכמת הרב אליהו הלוי לנדא אב״ד טורובין לספר "ברכת יוסף" (תרמ״ט/1888) הוא מכונה במפורש "נין ונכד להנודע ביהודה והצל״ח".',
+        details: [
+          'בתרשים "רוזני לנדא" משורטט קו מקווקו בין רבי אלעזר אב״ד טורובין (1794) לבין הרב אליהו אב״ד טורובין (1870–1910), המסמן את הפער הגנאלוגי.',
+          'סבו מצד אמו של הנודע ביהודה היה רבי אלעזר, אב״ד ריישא, רוז׳אני (Ruzhany) ודובנא.'
+        ],
+        sources: ['הסכמת ברכת יוסף (תרמ״ט / 1888)', 'תרשים רוזני לנדא.jpg', 'ספר טורובין (עמ׳ 139–141)']
+      },
+      {
+        id: 'elazar_turobin',
+        name: 'רבי אלעזר ב״ר יוסף סג״ל לנדא',
+        subtitle: 'אב״ד טורובין (נפטר 1794) • אשתו: הדסה הוכגלרנטר',
+        dates: 'נפטר ~1794 (תקנ״ד), נקבר באפטא',
+        role: 'בן של בן-דודו הראשון של הנודע ביהודה',
+        status: 'disputed',
+        isHypothesis: true,
+        isCoreAxis: false,
+        x: 980, y: 24, w: 295, h: 94,
+        summary: 'רב בטורובין כמאה שנה לפני הרב אליהו. לפי "מאורי גליציה", אביו ר׳ יוסף סג״ל לנדא היה בן-דודו הראשון של הנודע ביהודה (שניהם נכדי ר׳ צבי הירש וויטשעס לנדא מאפטא).',
+        details: [
+          'אשתו הדסה הייתה בת רבי יעקב יצחק הוכגלרנטר אב״ד זמושץ׳.',
+          'בתרשים "רוזני לנדא" הוא מחובר בקו מקווקו לרב אליהו אב״ד טורובין (1870–1910) — מה שמשקף את החוליה החסרה.'
+        ],
+        sources: ['מאורי גליציה, כרך ג׳ עמודות 605–608', 'תרשים רוזני לנדא.jpg', 'ספר טורובין (עמ׳ 139)']
+      },
+
+      // Row 1: Missing link
+      {
+        id: 'gap_node',
+        name: '? חוליה חסרה (1–2 דורות)',
+        subtitle: 'שם אביו של הרב אליהו אינו מתועד במקורות הגלויים',
+        dates: '~1794 עד ~1840',
+        role: 'הפער הגנאלוגי המרכזי לפתרון',
+        status: 'gap',
+        isHypothesis: true,
+        isCoreAxis: true,
+        x: 520, y: 150, w: 300, h: 68,
+        summary: 'גם בתרשים "רוזני לנדא" החיבור מעל הרב אליהו מסומן בקו מקווקו, וב"ספר טורובין" (1967, עמ׳ 139) צוין כי הצאצאים לא ידעו את שמות הוריו.',
+        details: [
+          'כיוון מחקר 1: איתור תעודת הפטירה של הרב אליהו לנדא בטורובין (1910) בארכיון לובלין / JRI-Poland.',
+          'כיוון מחקר 2: פנייה להרב ישעיה קוהוט ("מכון להוצאת ספרי רבנו הקדוש מגראכאוו", ירושלים).'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'ספר טורובין (1967, עמ׳ 139)']
+      },
+
+      // Row 2: Gen 1 — Eliyahu
+      {
+        id: 'eliyahu',
+        name: 'הרב אליהו הלוי סג״ל לנדא',
+        subtitle: 'אב״ד טורובין (1870–1910) • אשתו: צביה / הדסה',
+        dates: 'נפטר תר״ע (1910), קבור בטורובין',
+        role: 'אבי האדמו״ר מגרוכוב',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 495, y: 266, w: 350, h: 98,
+        summary: 'כיהן כאב בית הדין של טורובין במשך כ-40 שנה עד פטירתו ב-1910. חתם בהסכמת "ברכת יוסף" (תרמ״ט/1888) כ"נין ונכד להנודע ביהודה".',
+        details: [
+          'אשתו מופיעה בתרשים כ"צביה (תאומי צביה)" — כשם ספרו של ר׳ יוסף צבי על שיר השירים — וב"מידע מיענקלה" כהדסה.',
+          'בניו המתועדים: רבי יוסף צבי (האדמו״ר מגרוכוב), אהרון (אבי בלומה אשת אפרים), יחזקאל, נח ולייבוש פסח רוז׳אני.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'הסכמת ברכת יוסף (1888)', 'ספר טורובין (עמ׳ 139–141)']
+      },
+
+      // Row 3: Gen 2 — Yosef Tzvi (CORE 1) + Brothers + Aharon & Matel Mintzberg
+      {
+        id: 'yosef_brothers',
+        name: 'אחי רבי יוסף צבי',
+        subtitle: 'יחזקאל • נח • לייבוש פסח רוז׳אני',
+        dates: 'דור שני (טורובין / אוסטרובייץ)',
+        role: 'בני הרב אליהו הלוי לנדא',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: false,
+        x: 65, y: 428, w: 270, h: 92,
+        summary: 'אחיו הנוספים של האדמו״ר מגרוכוב לצד אהרון: יחזקאל ונח (בתרשים ובספר טורובין) ולייבוש פסח רוז׳אני מאוסטרובייץ (ב"מידע מיענקלה").',
+        details: [
+          'השם "יחזקאל" מחזק את מסורת הקריאה על שם הנודע ביהודה.',
+          'אח נוסף, אהרון, מופיע מימין לצד ר׳ יוסף צבי משום שבתו בלומה נישאה לאפרים בן ר׳ יוסף צבי.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'מידע מיענקלה.doc', 'ספר טורובין (עמ׳ 140)']
+      },
+      {
+        id: 'yosef_tzvi',
+        name: '★ רבי יוסף צבי הלוי רוז׳אני (לנדא)',
+        subtitle: 'האדמו״ר מגרוכוב וראב״ד אוסטרובייץ • אשתו: חנה גרינפלד (1842–1922)',
+        dates: '1839/1843 – 1913 (שמחת תורה תרע״ד)',
+        role: 'מוקד מרכזי 1 — האדמו״ר מגרוכוב',
+        status: 'core',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 475, y: 416, w: 390, h: 116,
+        summary: 'ראב״ד אוסטרובייץ ובזקנותו האדמו״ר מגרוכוב. למד באפטא, בקוצק (תרי״ט) ובאוזרוב (מתרי״ט ואילך). מחבר "ברכת יוסף", "אהל יוסף", "גבעת יוסף", "תאומי צביה" ועוד.',
+        details: [
+          'אשתו: חנה גרינפלד (1842–1922, בת אסתר רחל גרינפלד מאוסטרובייץ; נישואין לפי התרשים סביב 1854).',
+          'שלושת בניו: אפרים רוז׳אני, הרב חיים יעקב מאיר הלוי (ממלא מקומו בגרוכוב), והרב שמואל משה (הרב מסליפיא/מלוגושץ׳/שנה).',
+          'בתרשים נזכרים רבותיו החסידיים: הרבי מאפטא, הרבי מקוצק ור׳ יחיאל מאוזרוב.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'ברכת יוסף (1894 / 1965)', 'מידע מיענקלה.doc', 'ספר אוסטרובייץ עמ׳ 59–66', 'החסידות לאלפסי עמ׳ 253']
+      },
+      {
+        id: 'aharon_matel',
+        name: 'אהרון (אחי ר׳ יוסף צבי) ⚭ מאטל מינצברג',
+        subtitle: 'מאטל בת ר׳ אלימלך מינצברג מאוזרוב — הורי בלומה',
+        dates: 'דור שני (קשר אוזרוב–רוז׳אני)',
+        role: 'הורי בלומה (אשת אפרים)',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 970, y: 422, w: 315, h: 104,
+        summary: 'אהרון, אחיו של רבי יוסף צבי הלוי, נישא למאטל מינצברג מאוזרוב (בתו של החסיד ר׳ אלימלך מינצברג מאוזרוב). בתם בלומה נישאה לבן-דודה אפרים רוז׳אני.',
+        details: [
+          'חיבור זה פותר את חידת המצבה מאוסטרובייץ (Ostrowiec 064.jpg): "נכדת הר׳ החסיד ר׳ אלימלך ז״ל מאזרוב וכלתו של הרב הצדיק ר׳ יוסף צבי הלוי זצ״ל" — זוהי מצבתה של בלומה בתם!'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'מצבה Ostrowiec 064.jpg']
+      },
+
+      // Row 4: Gen 3 — Brothers + Efraim (CORE 2) + Bluma
+      {
+        id: 'shmuel_moshe',
+        name: 'הרב שמואל משה רוז׳אני',
+        subtitle: 'הרב מסליפיא / בשנה (Shena) / מלוגושץ׳',
+        dates: 'נולד תרי״ב (1852) • רב ב-1900/1906',
+        role: 'אחי אפרים — בן ר׳ יוסף צבי הלוי',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: false,
+        x: 35, y: 596, w: 235, h: 106,
+        summary: 'בנו של האדמו״ר מגרוכוב ואחיו של אפרים. מופיע בתרשים כ"הרב מסליפיא / בשנה נ׳ 1842 [תרי״ב=1852] במאגליטש 1900" ובאוצר הרבנים מס׳ 19604.',
+        details: [
+          'השנה העברית תרי״ב מקבילה ל-1852 (ולא 1842 כפי שנרשם בטעות בהעתקה).'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'אוצר הרבנים #19604', 'מידע מיענקלה.doc']
+      },
+      {
+        id: 'chaim_yaakov_meir',
+        name: 'הרב חיים יעקב מאיר הלוי',
+        subtitle: 'אשתו: טויבע בת אשר זליג קסטנברג (מייסד היישוב בקעלץ)',
+        dates: 'אדמו״ר מגרוכוב (נספה בשואה)',
+        role: 'אחי אפרים וממלא מקום אביו',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: false,
+        x: 290, y: 596, w: 255, h: 106,
+        summary: 'בנו של ר׳ יוסף צבי וממלא מקומו כאדמו״ר מגרוכוב. אשתו טויבע היא בת אשר זליג קסטנברג, מייסד היישוב היהודי בקילצה (קעלץ).',
+        details: [
+          'ארבעת ילדיהם לפי התרשים: אליעזר אריה מאוקינוב, סעריקא, רבקה, והרב יהודה הלוי ממוצא (שהדפיס מחדש את "ברכת יוסף" בירושלים ב-1965).',
+          'הרב יהודה הלוי ממוצא נישא לצאצאית שושלת חנטשין (חיים שמואל הלוי מחנטשין ← יעקב יצחק הלוי הורוביץ שטרנפלד).'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'ברכת יוסף (מהדורת תשכ״ה / 1965)']
+      },
+      {
+        id: 'efraim',
+        name: '★ אפרים הלוי רוז׳אני',
+        subtitle: 'בנו של ר׳ יוסף צבי הלוי • נולד אוסטרובייץ 1871 (אקט 58)',
+        dates: '1871 – 1925 (בתרשים: 1880–1920)',
+        role: 'מוקד מרכזי 2 — אפרים בן ר׳ יוסף צבי',
+        status: 'core',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 575, y: 588, w: 325, h: 118,
+        summary: 'בנו של האדמו״ר מגרוכוב ובעלה של בלומה (בת-דודתו, בת אהרון ומאטל מינצברג). אביהם של חמישה ילדים: יענקל׳ה, פולה, עלי, מלך וזוזי.',
+        details: [
+          'רישום לידה מאומת: 1871 באוסטרובייץ (אקט 58: РОЖАНЫ Фроим / ROZANY Froim) — מוכיח ששם המשפחה רוז׳אני היה בשימוש לפני 1871.',
+          'תאריך פטירה מאומת מהצלבת מסמכים: במרץ 1925 עוד כתב מכתב מספינה בקונסטנצה/בוקרשט, ובנובמבר 1925 (כסלו תרפ״ו) כבר נזכר כ"ז״ל" בכתובת בנו יענקל׳ה — לכן נפטר בין מרץ לנובמבר 1925 (בתרשים נרשם בקירוב 1880–1920).',
+          'עבד בבנק יחד עם בנו יענקל׳ה.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'OstrowiecSw_BMD_1868-1901 (אקט 58, 1871)', 'מידע מיענקלה.doc (מרץ 1925)', 'כתובה .pdf (כסלו תרפ״ו / נובמבר 1925)']
+      },
+      {
+        id: 'bluma',
+        name: 'בלומה (לבית רוז׳אני / מינצברג)',
+        subtitle: 'אשת אפרים • בת אהרון ומאטל מינצברג • נכדת ר׳ אלימלך מאוזרוב',
+        dates: 'מצבה: Ostrowiec 064.jpg',
+        role: 'אשת אפרים ואם חמשת ילדיו',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 970, y: 592, w: 315, h: 110,
+        summary: 'אשתו של אפרים רוז׳אני ובת-דודתו הראשונה (בת אחי אביו אהרון ובת-בתו של החסיד ר׳ אלימלך מינצברג מאוזרוב). אם יענקל׳ה, פולה, עלי, מלך וזוזי.',
+        details: [
+          'זוהי האישה המונצחת במצבה Ostrowiec 064.jpg: "האשה [החשובה ו]הצנועה מפוארה ובת נדיבים טובים וישרים נכדת הר׳ החסיד ר׳ אלימלך ז״ל מאזרוב וכלתו של הרב הצדיק ר׳ יוסף צבי הלוי זצ״ל האבדק״ק גראכאוו".'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'צילום מצבה Ostrowiec 064.jpg']
+      },
+
+      // Row 5: Gen 4 — ALL 5 CHILDREN OF EFRAIM & BLUMA
+      {
+        id: 'yaankele',
+        name: 'יענקל׳ה (יעקב צבי הלוי)',
+        subtitle: 'בן אפרים ובלומה • עלה ארצה ב-1930',
+        dates: 'כתובה: ג׳ בכסלו תרפ״ו (נובמבר 1925)',
+        role: 'בנו של אפרים (ילד 1 מתוך 5)',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 36, y: 786, w: 236, h: 118,
+        summary: 'בנו של אפרים רוז׳אני ובלומה. עבד בבנק עם אביו ועלה לארץ ישראל בשנת 1930 עם הדסה.',
+        details: [
+          'בכתובה מג׳ בכסלו תרפ״ו (נובמבר 1925) חתום: "ר׳ יעקב צבי הלוי בר׳ אפרים הלוי ז״ל", הכלה: מרת ביילא [...] בת ר׳ יוסף ז״ל.',
+          'לפי "מידע מיענקלה": נישא לדבורה בת דוד (בת ביילה רייזל ואהרון גוטרמן, עלתה ב-1932 עם אחותה לאה), ואשתו השנייה הייתה מלכה גולדמן.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'כתובה .pdf (1925)', 'מידע מיענקלה.doc']
+      },
+      {
+        id: 'pola_tzipora',
+        name: 'פולה (ציפורה) רוז׳אני',
+        subtitle: 'בת אפרים ובלומה • נולדה אוסטרובייץ 1900',
+        dates: 'נולדה 1900 (אקט 190)',
+        role: 'בתו של אפרים (ילד 2 מתוך 5)',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 294, y: 786, w: 236, h: 118,
+        summary: 'בתם של אפרים ובלומה רוז׳אני. התרשים מאשר באופן חד-משמעי את הקשר שלה כבתו של אפרים.',
+        details: [
+          'רישום לידה מאומת באוסטרובייץ: שנת 1900, אקט מס׳ 190 — РУЖАНЫ Цыпойра / RUZANY Cypojra (בהערה: "פולה").',
+          'נזכרת גם במכתב 2 (רנה להלנקה, אפריל 1934) בהקשר של עלייתה והגעתה לארץ ישראל.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'OstrowiecSw_BMD_1868-1901 (אקט 190, 1900)', 'מכתב אמא4.jpg (1934)']
+      },
+      {
+        id: 'eli_rozany',
+        name: 'עלי רוז׳אני',
+        subtitle: 'בן/בת אפרים ובלומה רוז׳אני',
+        dates: 'דור רביעי (נכד האדמו״ר מגרוכוב)',
+        role: 'ילדו של אפרים (ילד 3 מתוך 5)',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 552, y: 786, w: 236, h: 118,
+        summary: 'אחד מחמשת ילדיהם של אפרים רוז׳אני ובלומה לפי תרשים המשפחה "רוזני לנדא".',
+        details: [
+          'מופיע בתרשים המשפחתי בין פולה (ציפורה) לבין מלך (אלימלך).',
+          'אין עליו פרטים נוספים בשאר הקבצים שצורפו עד כה.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg']
+      },
+      {
+        id: 'melech_rozany',
+        name: 'מלך (אלימלך) רוז׳אני',
+        subtitle: 'בן אפרים ובלומה • ע״ש ר׳ אלימלך מאוזרוב',
+        dates: 'דור רביעי (נכד האדמו״ר מגרוכוב)',
+        role: 'בנו של אפרים (ילד 4 מתוך 5)',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        x: 810, y: 786, w: 236, h: 118,
+        summary: 'בנם של אפרים ובלומה רוז׳אני. נקרא ככל הנראה על שם סבא-רבא שלו מצד אמו בלומה — ר׳ אלימלך מינצברג מאוזרוב.',
+        details: [
+          'מופיע בתרשים המשפחתי כילד הרביעי של אפרים ובלומה, בין עלי לבין זוזי (אסתר הדסה).'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg']
+      },
+      {
+        id: 'zuzi_rozany',
+        name: 'זוזי (אסתר הדסה) רוז׳אני',
+        subtitle: 'בת אפרים ובלומה • ״סוזי״ (Susi) מהמכתבים',
+        dates: 'נולדה 1914 • נישאה 31.12.1939',
+        role: 'בתו של אפרים (ילד 5 מתוך 5 — מודגשת בתרשים)',
+        status: 'verified',
+        isHypothesis: false,
+        isCoreAxis: true,
+        isZuzi: true,
+        x: 1068, y: 786, w: 236, h: 118,
+        summary: 'בתם הצעירה של אפרים ובלומה (מודגשת במסגרת עבה בתרשים "רוזני לנדא"). ילידת 1914, והיא הנמענת "סוזי" (Susi) במכתבים 3 ו-4 משנות ה-30.',
+        details: [
+          'לפי "מידע מיענקלה": נולדה ב-1914, למדה ב"הנדלובקה" (בית ספר למסחר) כמקשיבה חופשית בשבתות וחגים.',
+          'התגוררה בתל-אביב ברחוב קרל נטר 7.',
+          'נישאה למשה (יליד 1912) בתאריך 31.12.1939.'
+        ],
+        sources: ['תרשים רוזני לנדא.jpg', 'מידע מיענקלה.doc', 'מכתבים 3–4 (מכתב אמא13/14/20.jpg)']
+      }
+    ];
+
+    const EDGES = [
+      // Ancestral / Hypothesis links
+      { from: 'noda_biyehuda', to: 'gap_node', dashed: true, isHypothesis: true, isCoreAxis: true, label: 'מסורת 1888' },
+      { from: 'gap_node', to: 'eliyahu', dashed: true, isHypothesis: true, isCoreAxis: true, label: 'שם האב חסר' },
+      { from: 'elazar_turobin', to: 'eliyahu', dashed: true, isHypothesis: true, isCoreAxis: false, label: 'קו מקווקו בתרשים / בלבול' },
+      { from: 'guterman_branch', to: 'yosef_tzvi', dashed: true, isHypothesis: true, isCoreAxis: false, label: 'קשר לחנה גרינפלד (לאימות)' },
+      // Eliyahu -> Gen 2
+      { from: 'eliyahu', to: 'yosef_tzvi', dashed: false, isHypothesis: false, isCoreAxis: true, label: '' },
+      { from: 'eliyahu', to: 'yosef_brothers', dashed: false, isHypothesis: false, isCoreAxis: false, label: '' },
+      { from: 'eliyahu', to: 'aharon_matel', dashed: false, isHypothesis: false, isCoreAxis: true, label: '' },
+      // Yosef Tzvi -> Gen 3
+      { from: 'yosef_tzvi', to: 'efraim', dashed: false, isHypothesis: false, isCoreAxis: true, label: '' },
+      { from: 'yosef_tzvi', to: 'chaim_yaakov_meir', dashed: false, isHypothesis: false, isCoreAxis: false, label: '' },
+      { from: 'yosef_tzvi', to: 'shmuel_moshe', dashed: false, isHypothesis: false, isCoreAxis: false, label: '' },
+      // Aharon & Matel -> Bluma
+      { from: 'aharon_matel', to: 'bluma', dashed: false, isHypothesis: false, isCoreAxis: true, label: '' },
+      // Marriage bar: Efraim <-> Bluma
+      { from: 'efraim', to: 'bluma', type: 'marriage', dashed: false, isHypothesis: false, isCoreAxis: true, label: '⚭ נישואין' }
+    ];
+
+    const EFRAIM_CHILDREN = ['yaankele', 'pola_tzipora', 'eli_rozany', 'melech_rozany', 'zuzi_rozany'];
+
+    const state = {
+      selectedId: 'efraim',
+      viewMode: 'all',
+      showHypotheses: true,
+      scale: 0.8,
+      tx: 0,
+      ty: 0
+    };
+
+    const byId = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
+    const viewport = document.getElementById('treeViewport');
+    const stage = document.getElementById('treeStage');
+    const svgEl = document.getElementById('treeSvg');
+    const nodesEl = document.getElementById('treeNodes');
+    const detailContent = document.getElementById('detailContent');
+
+    function applyTransform() {
+      stage.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+    }
+
+    function fitToView() {
+      const rect = viewport.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const pad = 20;
+      const sx = (rect.width - pad * 2) / STAGE_W;
+      const sy = (rect.height - pad * 2) / STAGE_H;
+      state.scale = Math.max(0.35, Math.min(1.0, Math.min(sx, sy)));
+      state.tx = Math.round((rect.width - STAGE_W * state.scale) / 2);
+      state.ty = Math.max(10, Math.round((rect.height - STAGE_H * state.scale) / 2));
+      applyTransform();
+    }
+
+    function focusOnNode(id) {
+      const p = byId[id];
+      if (!p) return;
+      state.selectedId = id;
+      renderAll();
+      const rect = viewport.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      state.scale = Math.min(1.1, Math.max(state.scale, 0.85));
+      const cx = p.x + p.w / 2;
+      const cy = p.y + p.h / 2;
+      state.tx = Math.round(rect.width / 2 - cx * state.scale);
+      state.ty = Math.round(rect.height / 2 - cy * state.scale);
+      applyTransform();
+    }
+
+    function addSvgLabel(g, x, y, textStr, color = '#92400e') {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const text = document.createElementNS(svgNS, 'text');
+      text.setAttribute('x', x);
+      text.setAttribute('y', y);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '11');
+      text.setAttribute('font-weight', '600');
+      text.setAttribute('fill', color);
+      text.setAttribute('paint-order', 'stroke');
+      text.setAttribute('stroke', '#faf7f2');
+      text.setAttribute('stroke-width', '4');
+      text.textContent = textStr;
+      g.appendChild(text);
+    }
+
+    function buildEdges() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      svgEl.innerHTML = '';
+
+      EDGES.forEach(edge => {
+        const a = byId[edge.from];
+        const b = byId[edge.to];
+        if (!a || !b) return;
+
+        const g = document.createElementNS(svgNS, 'g');
+        g.classList.add('edge-path');
+        if (edge.isHypothesis && !state.showHypotheses) {
+          g.classList.add('is-hidden');
+        } else if (state.viewMode === 'core' && !edge.isCoreAxis) {
+          g.classList.add('is-dimmed');
+        }
+
+        let d = '';
+        let lx = 0, ly = 0;
+
+        if (edge.type === 'marriage') {
+          const x1 = a.x + a.w;
+          const y1 = a.y + a.h / 2;
+          const x2 = b.x;
+          const y2 = b.y + b.h / 2;
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+          lx = (x1 + x2) / 2;
+          ly = y1 - 10;
+        } else if (edge.from === 'guterman_branch' && edge.to === 'yosef_tzvi') {
+          const x1 = a.x + a.w / 2;
+          const y1 = a.y + a.h;
+          const x2 = b.x;
+          const y2 = b.y + 34;
+          d = `M ${x1} ${y1} C ${x1} ${y1 + 190}, ${x1 + 160} ${y2 - 50}, ${x2} ${y2}`;
+          lx = x1 + 150;
+          ly = y1 + 170;
+        } else if (edge.from === 'elazar_turobin' && edge.to === 'eliyahu') {
+          const x1 = a.x + a.w / 2;
+          const y1 = a.y + a.h;
+          const x2 = b.x + b.w;
+          const y2 = b.y + b.h * 0.45;
+          d = `M ${x1} ${y1} C ${x1} ${y2}, ${x1 - 90} ${y2}, ${x2} ${y2}`;
+          lx = x1 - 110;
+          ly = y2 - 10;
+        } else {
+          const x1 = a.x + a.w / 2;
+          const y1 = a.y + a.h;
+          const x2 = b.x + b.w / 2;
+          const y2 = b.y;
+          const midY = y1 + (y2 - y1) * 0.5;
+          d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+          lx = (x1 + x2) / 2;
+          ly = midY + 4;
+        }
+
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', edge.type === 'marriage' ? '#b45309' : (edge.dashed ? '#d97706' : (edge.isCoreAxis ? '#1e3a5f' : '#64748b')));
+        path.setAttribute('stroke-width', edge.type === 'marriage' ? '3.5' : (edge.isCoreAxis && !edge.dashed ? '3' : '2'));
+        if (edge.dashed) {
+          path.setAttribute('stroke-dasharray', '6 5');
+        }
+        g.appendChild(path);
+
+        if (edge.label) {
+          addSvgLabel(g, lx, ly, edge.label, edge.type === 'marriage' ? '#92400e' : '#92400e');
+        }
+
+        svgEl.appendChild(g);
+      });
+
+      // Orthogonal family bracket from Efraim <-> Bluma marriage midpoint down to all 5 children
+      const ef = byId.efraim;
+      const bl = byId.bluma;
+      const midMarriageX = (ef.x + ef.w + bl.x) / 2;
+      const midMarriageY = ef.y + ef.h / 2;
+      const barY = 748;
+
+      const cg = document.createElementNS(svgNS, 'g');
+      cg.classList.add('edge-path');
+
+      const childCenters = EFRAIM_CHILDREN.map(id => {
+        const c = byId[id];
+        return { x: c.x + c.w / 2, y: c.y };
+      });
+      const minX = Math.min(...childCenters.map(c => c.x));
+      const maxX = Math.max(...childCenters.map(c => c.x));
+
+      // Vertical trunk from marriage midpoint to horizontal bar
+      const trunk = document.createElementNS(svgNS, 'path');
+      trunk.setAttribute('d', `M ${midMarriageX} ${midMarriageY} L ${midMarriageX} ${barY} M ${minX} ${barY} L ${maxX} ${barY}`);
+      trunk.setAttribute('fill', 'none');
+      trunk.setAttribute('stroke', '#1e3a5f');
+      trunk.setAttribute('stroke-width', '3');
+      cg.appendChild(trunk);
+
+      // Vertical drops to each of the 5 children
+      childCenters.forEach(c => {
+        const drop = document.createElementNS(svgNS, 'path');
+        drop.setAttribute('d', `M ${c.x} ${barY} L ${c.x} ${c.y}`);
+        drop.setAttribute('fill', 'none');
+        drop.setAttribute('stroke', '#1e3a5f');
+        drop.setAttribute('stroke-width', '2.5');
+        cg.appendChild(drop);
+      });
+
+      addSvgLabel(cg, midMarriageX, barY - 10, 'חמשת ילדי אפרים ובלומה', '#1e3a5f');
+      svgEl.appendChild(cg);
+    }
+
+    function buildNodes() {
+      nodesEl.innerHTML = '';
+
+      PEOPLE.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'node-card rounded-xl p-3 flex flex-col justify-between text-right';
+        div.style.left = p.x + 'px';
+        div.style.top = p.y + 'px';
+        div.style.width = p.w + 'px';
+        div.style.minHeight = p.h + 'px';
+        div.setAttribute('role', 'button');
+        div.setAttribute('tabindex', '0');
+
+        if (p.status === 'core') {
+          div.classList.add('core-glow');
+        } else if (p.isZuzi) {
+          div.classList.add('zuzi-highlight');
+        } else if (p.status === 'gap') {
+          div.classList.add('bg-rose-50/95', 'border-2', 'border-dashed', 'border-rose-400', 'text-rose-950', 'shadow-sm');
+        } else if (p.status === 'disputed') {
+          div.classList.add('bg-purple-50/90', 'border', 'border-dashed', 'border-purple-300', 'text-slate-900', 'shadow-sm');
+        } else if (p.status === 'tradition') {
+          div.classList.add('bg-amber-50/90', 'border', 'border-dashed', 'border-amber-400', 'text-slate-900', 'shadow-sm');
+        } else {
+          div.classList.add('bg-white', 'border', 'border-slate-300', 'text-slate-900', 'shadow-sm');
+        }
+
+        if (state.selectedId === p.id) {
+          div.classList.add('is-selected');
+        }
+        if (p.isHypothesis && !state.showHypotheses) {
+          div.classList.add('is-hidden');
+        } else if (state.viewMode === 'core' && !p.isCoreAxis) {
+          div.classList.add('is-dimmed');
+        }
+
+        const isCore = p.status === 'core';
+        div.innerHTML = `
+          <div>
+            <h2 class="font-serif-he font-bold ${isCore ? 'text-base text-amber-300' : 'text-sm text-slate-900'} leading-snug">
+              ${p.name}
+            </h2>
+            <p class="text-xs mt-1 leading-snug ${isCore ? 'text-slate-100' : 'text-slate-600'}">
+              ${p.subtitle}
+            </p>
+          </div>
+          <div class="mt-2 pt-1.5 border-t ${isCore ? 'border-white/20 text-amber-200/95' : 'border-slate-200/80 text-slate-500'} text-[11px] font-medium flex items-center justify-between gap-2">
+            <span>${p.dates}</span>
+            <span class="${isCore ? 'text-amber-300' : 'text-slate-400'}">פרטים ←</span>
+          </div>
+        `;
+
+        div.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.selectedId = p.id;
+          renderAll();
+        });
+        div.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            state.selectedId = p.id;
+            renderAll();
+          }
+        });
+
+        nodesEl.appendChild(div);
+      });
+    }
+
+    function renderDetailPanel() {
+      const p = byId[state.selectedId] || byId.efraim;
+      const meta = STATUS_META[p.status] || STATUS_META.verified;
+
+      const detailsList = p.details.map(item => `
+        <li class="flex items-start gap-2 text-sm text-slate-700 leading-relaxed">
+          <span class="mt-2 w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0"></span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+
+      const sourcesList = p.sources.map(src => `
+        <span class="inline-block px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-xs text-slate-700">
+          ${src}
+        </span>
+      `).join('');
+
+      detailContent.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badgeClass}">
+            ${meta.label}
+          </span>
+          <span class="text-xs text-slate-400">${p.role}</span>
+        </div>
+
+        <h2 class="font-serif-he text-2xl font-bold text-slate-900 leading-tight">
+          ${p.name}
+        </h2>
+        <p class="text-sm font-medium text-amber-800 mt-1">${p.subtitle}</p>
+        <p class="text-xs text-slate-500 mt-1 mb-4 pb-3 border-b border-slate-200">${p.dates}</p>
+
+        <div class="mb-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">תקציר</h3>
+          <p class="text-sm text-slate-800 leading-relaxed bg-amber-50/50 border border-amber-100 rounded-lg p-3">
+            ${p.summary}
+          </p>
+        </div>
+
+        <div class="mb-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">פרטים ועובדות מתועדות</h3>
+          <ul class="space-y-2">
+            ${detailsList}
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">מקורות</h3>
+          <div class="flex flex-wrap gap-1.5">
+            ${sourcesList}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateControlButtons() {
+      const btnAll = document.getElementById('btnViewAll');
+      const btnCore = document.getElementById('btnViewCore');
+      const btnHypo = document.getElementById('btnToggleHypotheses');
+      const hypoDot = document.getElementById('hypoDot');
+
+      if (state.viewMode === 'all') {
+        btnAll.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
+        btnCore.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnCore.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
+        btnAll.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      }
+
+      if (state.showHypotheses) {
+        btnHypo.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition flex items-center gap-1.5';
+        hypoDot.className = 'w-2 h-2 rounded-full bg-amber-600';
+        btnHypo.querySelector('span:last-child').textContent = 'מסורות ופערים: מוצג';
+      } else {
+        btnHypo.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5';
+        hypoDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        btnHypo.querySelector('span:last-child').textContent = 'מסורות ופערים: מוסתר';
+      }
+    }
+
+    function renderAll() {
+      updateControlButtons();
+      buildEdges();
+      buildNodes();
+      renderDetailPanel();
+    }
+
+    document.getElementById('btnViewAll').addEventListener('click', () => {
+      state.viewMode = 'all';
+      renderAll();
+    });
+    document.getElementById('btnViewCore').addEventListener('click', () => {
+      state.viewMode = 'core';
+      renderAll();
+    });
+    document.getElementById('btnToggleHypotheses').addEventListener('click', () => {
+      state.showHypotheses = !state.showHypotheses;
+      if (!state.showHypotheses && byId[state.selectedId]?.isHypothesis) {
+        state.selectedId = 'efraim';
+      }
+      renderAll();
+    });
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      state.scale = Math.min(1.5, +(state.scale + 0.12).toFixed(2));
+      applyTransform();
+    });
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      state.scale = Math.max(0.35, +(state.scale - 0.12).toFixed(2));
+      applyTransform();
+    });
+    document.getElementById('btnZoomReset').addEventListener('click', fitToView);
+    document.getElementById('jumpYosef').addEventListener('click', () => focusOnNode('yosef_tzvi'));
+    document.getElementById('jumpEfraim').addEventListener('click', () => focusOnNode('efraim'));
+    document.getElementById('jumpZuzi').addEventListener('click', () => focusOnNode('zuzi_rozany'));
+
+    // Drag to pan
+    let isDragging = false;
+    let startX = 0, startY = 0, origTx = 0, origTy = 0;
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.node-card')) return;
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      origTx = state.tx;
+      origTy = state.ty;
+      viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      state.tx = origTx + (e.clientX - startX);
+      state.ty = origTy + (e.clientY - startY);
+      applyTransform();
+    });
+    viewport.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      state.scale = Math.max(0.35, Math.min(1.5, +(state.scale + delta).toFixed(2)));
+      applyTransform();
+    }, { passive: false });
+
+    window.addEventListener('resize', fitToView);
+    window.addEventListener('load', () => {
+      renderAll();
+      fitToView();
+    });
+    renderAll();
+    requestAnimationFrame(fitToView);
+  </script>
+</body>
+</html>
